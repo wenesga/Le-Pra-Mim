@@ -167,6 +167,21 @@ fun corBotao() = androidx.compose.material3.ButtonDefaults.buttonColors(
     containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
 )
 
+/** Forma dos botões: retângulo de cantos de 8 dp (nunca pílula). */
+val FormaBotao = RoundedCornerShape(8.dp)
+
+/** Botão secundário: tom suave com o texto próprio. */
+@androidx.compose.runtime.Composable
+fun corBotaoSuave() = androidx.compose.material3.ButtonDefaults.buttonColors(
+    containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+)
+
+/** Botão de remover: cinza com texto vermelho. */
+@androidx.compose.runtime.Composable
+fun corBotaoRemover() = androidx.compose.material3.ButtonDefaults.buttonColors(
+    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.error,
+)
+
 /** Controle deslizante: parte feita no tom do botão, parte restante no suave. */
 @androidx.compose.runtime.Composable
 fun corSlider() = androidx.compose.material3.SliderDefaults.colors(

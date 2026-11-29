@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_fundo"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="14dp"
+    android:paddingEnd="8dp">
+
+    <ImageView
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_tile"
+        android:tint="@color/widget_texto" />
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:singleLine="true"
+        android:text="@string/app_name"
+        android:textColor="@color/widget_texto"
+        android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/botao_ler"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:background="@drawable/widget_botao"
+        android:gravity="center"
+        android:minWidth="84dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="@string/acao_ler"
+        android:textColor="@color/widget_botao_texto"
+        android:textSize="15sp" />
+</LinearLayout>

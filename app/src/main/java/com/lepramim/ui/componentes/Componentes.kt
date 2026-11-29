@@ -110,19 +110,21 @@ fun Modifier.sombraCartao(forma: androidx.compose.ui.graphics.Shape) = this.shad
  * errado e some, então esta é desenhada na divisão, do tamanho da faixa e centrada.
  */
 @Composable
-fun Modifier.sombraFaixa(paraCima: Boolean): Modifier {
+fun Modifier.sombraFaixa(paraCima: Boolean, fator: Float = 1f, alturaDp: Float = 18f, suave: Boolean = false): Modifier {
     val escuro = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val intensidade = if (escuro) 0.22f else 0.08f
+    val intensidade = (if (escuro) 0.22f else 0.08f) * fator
     return this.drawBehind {
-        val altura = 18.dp.toPx()
+        val altura = alturaDp.dp.toPx()
         val cor = androidx.compose.ui.graphics.Color.Black.copy(alpha = intensidade)
         val transparente = androidx.compose.ui.graphics.Color.Transparent
+        // Suave: mais paradas no degradê, para a sombra esmaecer devagar em vez de cair de uma vez.
+        val cores = if (suave) listOf(cor, cor.copy(alpha = intensidade * 0.55f), cor.copy(alpha = intensidade * 0.2f), transparente) else listOf(cor, transparente)
         if (paraCima) drawRect(
-            brush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(transparente, cor), startY = -altura, endY = 0f),
+            brush = androidx.compose.ui.graphics.Brush.verticalGradient(cores.reversed(), startY = -altura, endY = 0f),
             topLeft = androidx.compose.ui.geometry.Offset(0f, -altura),
             size = androidx.compose.ui.geometry.Size(size.width, altura),
         ) else drawRect(
-            brush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(cor, transparente), startY = size.height, endY = size.height + altura),
+            brush = androidx.compose.ui.graphics.Brush.verticalGradient(cores, startY = size.height, endY = size.height + altura),
             topLeft = androidx.compose.ui.geometry.Offset(0f, size.height),
             size = androidx.compose.ui.geometry.Size(size.width, altura),
         )

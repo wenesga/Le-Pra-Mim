@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="fundo_janela">#FF171A26</color>
+    <color name="widget_fundo">#FF2B2E3B</color>
+    <color name="widget_texto">#FFE6E8EC</color>
+    <color name="widget_botao">#FF80C6B1</color>
+    <color name="widget_botao_texto">#FF0C3126</color>
 </resources>

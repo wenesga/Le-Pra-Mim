@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,6 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.ui.zIndex
+import com.lepramim.ui.componentes.sombraFaixa
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import com.lepramim.ui.ajustes.PaginaAparencia
@@ -52,14 +55,33 @@ fun AppLeitor(vm: LeitorViewModel) {
     }
 
     var pilha by rememberSaveable { mutableStateOf(listOf(Rota.LEITOR)) }
-    val navegar = { r: Rota -> pilha = pilha + r }
-    val voltar = { if (pilha.size > 1) pilha = pilha.dropLast(1) }
+    // Sentido da troca de tela: indo para uma tela de segundo nível ou voltando.
+    var avancando by remember { mutableStateOf(true) }
+    val navegar = { r: Rota -> avancando = true; pilha = pilha + r }
+    val voltar = { if (pilha.size > 1) { avancando = false; pilha = pilha.dropLast(1) } }
     BackHandler(enabled = pilha.size > 1) { voltar() }
     // O pager fica aqui para guardar a aba escolhida ao ir para outras telas e voltar.
     val pager = androidx.compose.foundation.pager.rememberPagerState(pageCount = { 2 })
     val escopoApp = androidx.compose.runtime.rememberCoroutineScope()
 
-    Crossfade(pilha.last(), label = "rota") { rota ->
+    // Tela de segundo nível desliza: entra pela direita; a de baixo recua um quinto. Ao voltar, o inverso (320 ms).
+    AnimatedContent(
+        targetState = pilha.last(),
+        transitionSpec = {
+            val curva = androidx.compose.animation.core.FastOutSlowInEasing
+            val deslizar = androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(320, easing = curva)
+            val esmaecer = androidx.compose.animation.core.tween<Float>(200)
+            val entra = if (avancando) androidx.compose.animation.slideInHorizontally(deslizar) { it } else androidx.compose.animation.slideInHorizontally(deslizar) { -it / 5 }
+            val sai = if (avancando) androidx.compose.animation.slideOutHorizontally(deslizar) { -it / 5 } else androidx.compose.animation.slideOutHorizontally(deslizar) { it }
+            androidx.compose.animation.ContentTransform(
+                targetContentEnter = entra + androidx.compose.animation.fadeIn(esmaecer),
+                initialContentExit = sai + androidx.compose.animation.fadeOut(esmaecer),
+                targetContentZIndex = if (avancando) 1f else 0f,
+                sizeTransform = androidx.compose.animation.SizeTransform(clip = false),
+            )
+        },
+        label = "rota",
+    ) { rota ->
         when (rota) {
             Rota.LEITOR -> Inicio(vm, avisos, navegar, pager)
             Rota.AJUSTES -> TelaAjustes(vm, avisos, navegar, voltar)
@@ -81,19 +103,24 @@ private fun Inicio(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rot
     val escopo = androidx.compose.runtime.rememberCoroutineScope()
     val irPara: (Int) -> Unit = { escopo.launch { pager.animateScrollToPage(it) } }
     BackHandler(enabled = pager.currentPage == 1) { irPara(0) }
+    // Faixa das abas: tom próprio e a mesma sombra do painel de leitura, para não se misturar com ele.
+    val corFaixa = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHigh
     androidx.compose.foundation.layout.Column(
         androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.material3.MaterialTheme.colorScheme.background),
     ) {
         // Abas e, na direita, a engrenagem dos Ajustes (vale para o app todo).
         androidx.compose.foundation.layout.Row(
-            androidx.compose.ui.Modifier.fillMaxWidth().statusBarsPadding()
-                .background(androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainer),
+            androidx.compose.ui.Modifier.fillMaxWidth()
+                .zIndex(1f)
+                .statusBarsPadding()
+                .sombraFaixa(paraCima = false)
+                .background(corFaixa),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         ) {
         androidx.compose.material3.SecondaryTabRow(
             selectedTabIndex = pager.currentPage,
             modifier = androidx.compose.ui.Modifier.weight(1f),
-            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainer,
+            containerColor = corFaixa,
             contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
             divider = {},
             indicator = {

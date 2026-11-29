@@ -31,6 +31,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -114,7 +116,8 @@ fun PaginaRecursos(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rot
 
     Scaffold(snackbarHost = { HostAvisos(avisos) }, contentWindowInsets = WindowInsets.navigationBars) { margens ->
     Column(
-        Modifier.fillMaxSize().padding(margens).verticalScroll(rememberScrollState()).padding(Espaco.gg),
+        // imePadding: quando o teclado abre, a rolagem encolhe e o campo Buscar sobe junto.
+        Modifier.fillMaxSize().padding(margens).consumeWindowInsets(margens).imePadding().verticalScroll(rememberScrollState()).padding(Espaco.gg),
         verticalArrangement = Arrangement.spacedBy(Espaco.xg),
     ) {
         Secao("Recursos", neutro = true, cartao = false) {
