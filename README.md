@@ -102,6 +102,10 @@ Kotlin · Jetpack Compose · Material 3 · DataStore · TextToSpeech · MediaSes
 - O backup vai só para o local que você escolher, e leva apenas os textos.
 - A chave da Azure e as credenciais ficam só no aparelho.
 
+## 📄 Licença
+
+[PolyForm Noncommercial 1.0.0](LICENSE): pode ver, usar e modificar para **uso não comercial**. **Vender ou usar em produto comercial não é permitido.**
+
 ---
 
 <div align="center">
