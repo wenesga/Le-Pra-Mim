@@ -125,21 +125,24 @@ fun TelaAjustes(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rota) 
         Triple(Rota.ATALHOS, Icons.Outlined.TouchApp, "Marcar na tela: " + if (acessibilidade) "ligado" else "desligado"),
     )
     Pagina(Rota.AJUSTES.titulo, voltar, avisos) {
-        Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Espaco.m)) {
-            itens.forEach { (rota, icone, resumo) ->
-                // Cartão com cantos arredondados e uma sombra leve, como na tela de Backup.
+        // Itens quase colados num bloco só: cantos grandes só em cima do primeiro e embaixo do último.
+        Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(3.dp)) {
+            itens.forEachIndexed { i, (rota, icone, resumo) ->
+                val grande = 16.dp
+                val pequeno = 4.dp
                 androidx.compose.material3.Surface(
                     onClick = { navegar(rota) },
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(
+                        topStart = if (i == 0) grande else pequeno, topEnd = if (i == 0) grande else pequeno,
+                        bottomStart = if (i == itens.lastIndex) grande else pequeno, bottomEnd = if (i == itens.lastIndex) grande else pequeno,
+                    ),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    shadowElevation = 3.dp,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     ListItem(
                         leadingContent = { Icon(icone, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                         headlineContent = { Text(rota.titulo) },
                         supportingContent = { Text(resumo) },
-                        trailingContent = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     )
                 }
