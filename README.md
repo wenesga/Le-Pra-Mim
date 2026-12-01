@@ -32,7 +32,7 @@ Copie, selecione ou aponte para qualquer texto do celular e ouça. Sem precisar 
 | 🖼️ **Marcar na tela** | Pelo gesto ou botão de acessibilidade, marque um trecho da tela e ele é lido, mesmo que o texto não possa ser selecionado. O reconhecimento das letras é feito no próprio aparelho, sem internet. |
 | 📂 **Carregar** | Abre arquivos **TXT**, **Word (.docx)** e **PDF**. PDF com texto sai direto; PDF de imagem (escaneado) é lido por reconhecimento de texto. Também chegam pelo Compartilhar, junto com imagens. |
 | 📷 **Digitalizar** | Tire uma foto ou escolha uma imagem, ajuste os cantos do documento e o texto é reconhecido no aparelho. |
-| 🌐 **Link da web** | Cole o endereço de uma página: o app baixa e guarda o texto principal dela. |
+| 🌐 **Link da web** | Cole o endereço de uma página: o app baixa e guarda o texto principal dela. Compartilhar um link do navegador abre o app com o texto, parado, para você escolher o trecho. O tamanho máximo é ajustável em Configurações → Filtros. |
 | ✍️ **Escrever texto** | Janela própria com título e texto, que vai para a biblioteca. |
 
 > 🔒 Textos copiados de gerenciadores de senhas (marcados como sensíveis pelo Android) não são lidos nem mostrados.
