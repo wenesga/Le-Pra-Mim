@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import com.lepramim.ui.componentes.sombraCartao
 import com.lepramim.ui.theme.FormaBotao
 import com.lepramim.ui.theme.corBotaoRemover
 import com.lepramim.ui.theme.corBotaoSuave
@@ -126,7 +127,11 @@ fun TelaAjustes(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rota) 
     )
     Pagina(Rota.AJUSTES.titulo, voltar, avisos) {
         // Itens quase colados num bloco só: cantos grandes só em cima do primeiro e embaixo do último.
-        Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(3.dp)) {
+        Column(
+            Modifier.sombraCartao(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.background, androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(3.dp),
+        ) {
             itens.forEachIndexed { i, (rota, icone, resumo) ->
                 val grande = 16.dp
                 val pequeno = 4.dp
