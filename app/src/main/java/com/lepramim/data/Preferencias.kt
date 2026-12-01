@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -36,7 +37,7 @@ enum class TemaApp { SISTEMA, CLARO, ESCURO }
 
 /** Tamanho do texto da tela principal, em sp. */
 enum class TamanhoTexto(val sp: Int, val nome: String) {
-    PEQUENO(17, "Pequeno"), MEDIO(20, "Médio"), GRANDE(24, "Grande"), MAIOR(28, "Maior")
+    PEQUENO(17, "P"), MEDIO(20, "M"), GRANDE(24, "G"), MAIOR(28, "GG")
 }
 
 /** Fonte do texto da tela principal. As de dislexia têm letras mais pesadas embaixo; as outras são só legíveis. */
@@ -77,6 +78,7 @@ data class Preferencias(
     val tema: TemaApp = TemaApp.SISTEMA,
     val fundo: FundoEscuro = FundoEscuro.MARINHO,
     val markdown: Boolean = true,
+    val limiteLink: Int = 30_000,
     val tamanho: TamanhoTexto = TamanhoTexto.MEDIO,
     val fonte: FonteTexto = FonteTexto.PADRAO,
     val filtros: List<String> = emptyList(),
@@ -134,6 +136,7 @@ private object Chaves {
     val tema = stringPreferencesKey("tema")
     val fundo = stringPreferencesKey("fundo")
     val markdown = booleanPreferencesKey("markdown")
+    val limiteLink = intPreferencesKey("limite_link")
     val tamanho = stringPreferencesKey("tamanho")
     val fonte = stringPreferencesKey("fonte")
     val filtros = stringPreferencesKey("filtros")
@@ -167,6 +170,7 @@ class Repositorio(private val contexto: Context) {
             tema = runCatching { TemaApp.valueOf(it[Chaves.tema] ?: "") }.getOrDefault(if (it[Chaves.tema] == "PRETO") TemaApp.ESCURO else TemaApp.SISTEMA),
             fundo = runCatching { FundoEscuro.valueOf(it[Chaves.fundo] ?: "") }.getOrDefault(FundoEscuro.MARINHO),
             markdown = it[Chaves.markdown] ?: true,
+            limiteLink = it[Chaves.limiteLink] ?: 30_000,
             tamanho = runCatching { TamanhoTexto.valueOf(it[Chaves.tamanho] ?: "") }.getOrDefault(TamanhoTexto.MEDIO),
             fonte = runCatching { FonteTexto.valueOf(it[Chaves.fonte] ?: "") }.getOrDefault(FonteTexto.PADRAO),
             filtros = it[Chaves.filtros].orEmpty().split('\n').filter { f -> f.isNotEmpty() },
@@ -192,6 +196,7 @@ class Repositorio(private val contexto: Context) {
     suspend fun definirTema(t: TemaApp) = contexto.loja.edit { it[Chaves.tema] = t.name }
     suspend fun definirTamanho(t: TamanhoTexto) = contexto.loja.edit { it[Chaves.tamanho] = t.name }
     suspend fun definirFonte(f: FonteTexto) = contexto.loja.edit { it[Chaves.fonte] = f.name }
+    suspend fun definirLimiteLink(n: Int) = contexto.loja.edit { it[Chaves.limiteLink] = n }
     suspend fun definirMarkdown(m: Boolean) = contexto.loja.edit { it[Chaves.markdown] = m }
     suspend fun definirFiltros(f: List<String>) = contexto.loja.edit { it[Chaves.filtros] = f.joinToString("\n") }
     suspend fun definirRegiao(r: String) = contexto.loja.edit { it[Chaves.regiao] = r.trim().lowercase() }

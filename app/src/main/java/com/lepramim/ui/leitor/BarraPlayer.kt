@@ -117,7 +117,7 @@ fun BarraPlayer(
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        modifier = Modifier.sombraFaixa(paraCima = true, fator = 0.5f, alturaDp = 10f),
+        modifier = Modifier.sombraFaixa(paraCima = true),
     ) {
         Column(
             // Com o teclado aberto a barra de navegação já está coberta; somar de novo deixava um vão.

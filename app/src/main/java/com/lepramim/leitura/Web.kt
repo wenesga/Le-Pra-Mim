@@ -10,6 +10,13 @@ object Web {
     private val opcoes = setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
     private const val LIMITE = 3_000_000
 
+    /** Corta o texto no fim de um parágrafo perto do limite (0 = sem limite). Devolve o texto e se foi cortado. */
+    fun cortar(texto: String, limite: Int): Pair<String, Boolean> {
+        if (limite <= 0 || texto.length <= limite) return texto to false
+        val parte = texto.take(limite)
+        return parte.substring(0, parte.lastIndexOf("\n").takeIf { it > limite / 2 } ?: parte.length) to true
+    }
+
     /** Título e texto da página, ou null se não abrir. Chamar fora da thread principal. */
     fun ler(entrada: String): Pair<String, String>? = runCatching {
         val endereco = entrada.trim().let { if (it.startsWith("http://", true) || it.startsWith("https://", true)) it else "https://$it" }

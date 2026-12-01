@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.Star
@@ -198,6 +199,65 @@ fun LinhaSwitch(titulo: String, marcado: Boolean, aoMudar: (Boolean) -> Unit, re
     }
 }
 
+/** Caixa de escolha: rótulo em cima e, embaixo, o valor numa caixa com borda e setas, que se vê que é de tocar. */
+@Composable
+fun CaixaEscolha(
+    rotulo: String, valor: String, modifier: Modifier = Modifier,
+    fonte: androidx.compose.ui.text.font.FontFamily? = null, aoTocar: () -> Unit,
+) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(rotulo, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        androidx.compose.material3.Surface(
+            onClick = aoTocar,
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            androidx.compose.foundation.layout.Row(
+                Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(valor, Modifier.weight(1f), fontFamily = fonte, style = MaterialTheme.typography.titleMedium)
+                Icon(Icons.Outlined.UnfoldMore, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/** Campo de texto no mesmo desenho da CaixaEscolha: rótulo em cima, caixa com borda, apoio ou erro embaixo. */
+@Composable
+fun CampoTexto(
+    rotulo: String, valor: String, modifier: Modifier = Modifier, aoMudar: (String) -> Unit = {},
+    somenteLeitura: Boolean = false, dica: String = "", erro: Boolean = false, apoio: String? = null, mono: Boolean = false,
+    unica: Boolean = true, teclado: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default,
+) {
+    val cs = MaterialTheme.colorScheme
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (rotulo.isNotEmpty()) Text(rotulo, style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
+        androidx.compose.material3.Surface(
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+            color = cs.surfaceContainerLowest,
+            border = androidx.compose.foundation.BorderStroke(1.dp, if (erro) cs.error else cs.outline.copy(alpha = 0.5f)),
+            modifier = if (unica) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().weight(1f),
+        ) {
+            val estilo = MaterialTheme.typography.titleMedium.copy(
+                color = cs.onSurface,
+                fontFamily = if (mono) androidx.compose.ui.text.font.FontFamily.Monospace else null,
+            )
+            Box(Modifier.padding(horizontal = 16.dp, vertical = 14.dp).then(if (unica) Modifier else Modifier.fillMaxSize())) {
+                if (valor.isEmpty() && dica.isNotEmpty()) Text(dica, style = estilo, color = cs.onSurfaceVariant.copy(alpha = 0.7f), maxLines = 1)
+                androidx.compose.foundation.text.BasicTextField(
+                    value = valor, onValueChange = aoMudar, readOnly = somenteLeitura, singleLine = unica, keyboardOptions = teclado,
+                    textStyle = estilo, cursorBrush = androidx.compose.ui.graphics.SolidColor(cs.primary),
+                    modifier = if (unica) Modifier.fillMaxWidth() else Modifier.fillMaxSize(),
+                )
+            }
+        }
+        if (apoio != null) Text(apoio, style = MaterialTheme.typography.bodySmall, color = if (erro) cs.error else cs.onSurfaceVariant)
+    }
+}
+
 /** Lista suspensa de escolha única. `opcoes` são pares (id, nome); a escolhida fica em destaque. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -207,12 +267,7 @@ fun Seletor(
 ) {
     var aberto by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(expanded = aberto, onExpandedChange = { aberto = it }) {
-        OutlinedTextField(
-            value = valor, onValueChange = {}, readOnly = true, singleLine = true,
-            label = { Text(rotulo) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = aberto) },
-            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-        )
+        CaixaEscolha(rotulo, valor, Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)) { aberto = true }
         ExposedDropdownMenu(
             expanded = aberto, onDismissRequest = { aberto = false },
             // Com estrelas, a lista fica estreita: nome e estrela perto um do outro.

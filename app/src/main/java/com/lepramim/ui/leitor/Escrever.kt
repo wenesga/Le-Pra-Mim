@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -52,22 +54,19 @@ fun TelaEscrever(vm: LeitorViewModel, aoVoltar: () -> Unit, aoContinuar: () -> U
             Modifier.fillMaxSize().padding(margens).padding(horizontal = Espaco.gg).padding(bottom = Espaco.gg),
             verticalArrangement = Arrangement.spacedBy(Espaco.g),
         ) {
-            OutlinedTextField(
-                value = titulo, onValueChange = { titulo = it },
-                placeholder = { Text("Título (opcional)") },
-                singleLine = true, modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            com.lepramim.ui.componentes.CampoTexto(
+                "", titulo, aoMudar = { titulo = it }, dica = "Título (opcional)",
+                teclado = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             )
-            OutlinedTextField(
-                value = nota, onValueChange = { nota = it },
-                placeholder = { Text("Digite ou cole o texto") },
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            com.lepramim.ui.componentes.CampoTexto(
+                "", nota, aoMudar = { nota = it }, dica = "Digite ou cole o texto", unica = false,
+                modifier = Modifier.weight(1f),
+                teclado = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             )
             Button(
                 onClick = { vm.guardarEAbrir(titulo, nota); aoContinuar() },
                 enabled = nota.isNotBlank(), colors = corBotao(),
-                modifier = Modifier.fillMaxWidth(),
+                shape = com.lepramim.ui.theme.FormaBotao, modifier = Modifier.fillMaxWidth().height(48.dp),
             ) { Text("Continuar") }
         }
     }

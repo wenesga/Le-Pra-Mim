@@ -176,10 +176,10 @@ fun corBotaoSuave() = androidx.compose.material3.ButtonDefaults.buttonColors(
     containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
 )
 
-/** Botão de remover: cinza com texto vermelho. */
+/** Botão de remover: tom suave do destaque com texto vermelho. */
 @androidx.compose.runtime.Composable
 fun corBotaoRemover() = androidx.compose.material3.ButtonDefaults.buttonColors(
-    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.error,
+    containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.error,
 )
 
 /** Controle deslizante: parte feita no tom do botão, parte restante no suave. */

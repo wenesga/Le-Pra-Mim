@@ -119,7 +119,7 @@ fun TelaLeitor(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rota) -
     Scaffold(
         modifier = Modifier.imePadding(),
         topBar = {
-            androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.sombraFaixa(paraCima = false, fator = 0.5f, alturaDp = 10f)) {
+            androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.sombraFaixa(paraCima = false)) {
             Column {
             TopAppBar(
                 colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(

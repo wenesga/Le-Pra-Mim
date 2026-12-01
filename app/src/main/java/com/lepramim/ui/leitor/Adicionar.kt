@@ -151,11 +151,9 @@ private fun DialogoLink(aoConfirmar: (String) -> Unit, aoCancelar: () -> Unit) {
         onDismissRequest = aoCancelar,
         title = { Text("Link da web") },
         text = {
-            OutlinedTextField(
-                value = endereco, onValueChange = { endereco = it },
-                placeholder = { Text("https://exemplo.com/…") },
-                singleLine = true,
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri),
+            com.lepramim.ui.componentes.CampoTexto(
+                "", endereco, aoMudar = { endereco = it }, dica = "https://exemplo.com/…",
+                teclado = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri),
             )
         },
         confirmButton = { TextButton(onClick = { aoConfirmar(endereco) }, enabled = endereco.isNotBlank()) { Text("Continuar") } },
@@ -175,12 +173,7 @@ private fun ListaBiblioteca(vm: LeitorViewModel, aoAbrir: () -> Unit) {
         Text("Nada guardado ainda. O que você escrever, carregar ou digitalizar fica aqui.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
-    OutlinedTextField(
-        value = busca, onValueChange = { busca = it },
-        placeholder = { Text("Buscar") },
-        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-        singleLine = true, modifier = Modifier.fillMaxWidth(),
-    )
+    com.lepramim.ui.componentes.CampoTexto("", busca, aoMudar = { busca = it }, dica = "Buscar")
     val visiveis = itens.filter { busca.isBlank() || it.titulo.contains(busca, ignoreCase = true) || it.texto.contains(busca, ignoreCase = true) }
     if (visiveis.isEmpty()) Text("Nada encontrado.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     visiveis.forEach { item ->
@@ -192,7 +185,7 @@ private fun ListaBiblioteca(vm: LeitorViewModel, aoAbrir: () -> Unit) {
         AlertDialog(
             onDismissRequest = { renomear = null },
             title = { Text("Renomear") },
-            text = { OutlinedTextField(value = novo, onValueChange = { novo = it }, singleLine = true) },
+            text = { com.lepramim.ui.componentes.CampoTexto("", novo, aoMudar = { novo = it }) },
             confirmButton = { TextButton(onClick = { vm.renomearItem(item.id, novo); renomear = null }, enabled = novo.isNotBlank()) { Text("Salvar") } },
             dismissButton = { TextButton(onClick = { renomear = null }) { Text("Cancelar") } },
         )

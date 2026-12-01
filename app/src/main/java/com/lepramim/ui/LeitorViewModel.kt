@@ -153,7 +153,11 @@ class LeitorViewModel(app: Application) : AndroidViewModel(app) {
             _aviso.value = when {
                 pagina == null -> "Não foi possível abrir o link"
                 pagina.second.isBlank() -> "Não encontrei texto na página"
-                else -> { guardar(pagina.first, pagina.second); "Guardado na biblioteca" }
+                else -> {
+                    val (texto, cortado) = com.lepramim.leitura.Web.cortar(pagina.second, prefs.value.limiteLink)
+                    guardar(pagina.first, texto)
+                    if (cortado) "Página grande: guardei só o começo" else "Guardado na biblioteca"
+                }
             }
         }
     }
@@ -299,6 +303,7 @@ class LeitorViewModel(app: Application) : AndroidViewModel(app) {
     fun definirTema(t: TemaApp) = viewModelScope.launch { repo.definirTema(t) }
     fun definirTamanho(t: com.lepramim.data.TamanhoTexto) = viewModelScope.launch { repo.definirTamanho(t) }
     fun definirFonte(f: com.lepramim.data.FonteTexto) = viewModelScope.launch { repo.definirFonte(f) }
+    fun definirLimiteLink(n: Int) = viewModelScope.launch { repo.definirLimiteLink(n) }
     fun definirMarkdown(m: Boolean) = viewModelScope.launch { repo.definirMarkdown(m); aplicar() }
 
     /** Guarda um filtro novo. Devolve a mensagem de erro se a expressão for inválida ou repetida; null se deu certo. */

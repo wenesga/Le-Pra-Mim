@@ -11,6 +11,8 @@ import com.lepramim.leitura.Arquivos
 import com.lepramim.leitura.Imagens
 import com.lepramim.leitura.Leitura
 import com.lepramim.leitura.Situacao
+import com.lepramim.leitura.Web
+import kotlinx.coroutines.flow.first
 
 /**
  * Tela invisível que recebe o texto e passa para o serviço de leitura.
@@ -36,7 +38,26 @@ class LerActivity : Activity() {
                     Toast.makeText(this, "Lendo o PDF… pode demorar", Toast.LENGTH_LONG).show()
                     Thread { val t = Imagens.pdf(this, arquivo); runOnUiThread { concluir(t) } }.start()
                 } else if (arquivo != null) concluir(Arquivos.texto(this, arquivo))
-                else concluir(intent.getStringExtra(Intent.EXTRA_TEXT))
+                else {
+                    val texto = intent.getStringExtra(Intent.EXTRA_TEXT)
+                    // Só um link (compartilhado do navegador): busca o texto da página.
+                    if (texto != null && Regex("https?://\\S+", RegexOption.IGNORE_CASE).matches(texto.trim())) {
+                        Toast.makeText(this, "Buscando o texto da página…", Toast.LENGTH_SHORT).show()
+                        Thread {
+                            val limite = kotlinx.coroutines.runBlocking { com.lepramim.data.Repositorio(this@LerActivity).preferencias.first().limiteLink }
+                            val pagina = Web.ler(texto)?.second?.takeIf { it.isNotBlank() }
+                            val (corte, grande) = pagina?.let { Web.cortar(it, limite) } ?: (null to false)
+                            runOnUiThread {
+                                if (grande) Toast.makeText(this, "Página grande: só o começo", Toast.LENGTH_LONG).show()
+                                // Link: abre o app com o texto, sem ler, para escolher o trecho.
+                                Leitura.editar(this, corte ?: texto)
+                                Leitura.persistir(this)
+                                startActivity(Intent(this, com.lepramim.MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                finish()
+                            }
+                        }.start()
+                    } else concluir(texto)
+                }
             }
             ACAO_COPIADO -> esperandoFoco = true
             else -> finish()

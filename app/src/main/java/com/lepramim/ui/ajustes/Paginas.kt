@@ -181,24 +181,28 @@ fun PaginaAzure(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -> Un
     val mensagem by vm.mensagem.collectAsStateWithLifecycle()
     val contexto = LocalContext.current
     var regiao by remember(prefs.regiao) { mutableStateOf(prefs.regiao) }
+    var remover by remember { mutableStateOf<String?>(null) }
 
+    remover?.let { qual ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { remover = null },
+            title = { Text("Remover?") },
+            text = { Text(if (qual == "chave") "Remover a chave da Azure?" else "Remover o valor do portal?") },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { if (qual == "chave") vm.removerChave() else vm.removerMonitor(); remover = null }) { Text("Remover") } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { remover = null }) { Text("Cancelar") } },
+        )
+    }
     Pagina(Rota.AZURE.titulo, voltar, avisos) {
         Secao("Conexão") {
-            OutlinedTextField(
-                value = regiao, onValueChange = { regiao = it; vm.definirRegiao(it) },
-                singleLine = true, label = { Text("Região") }, modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = if (prefs.chave.isEmpty()) "" else "••••••••••••",
-                onValueChange = {}, readOnly = true, singleLine = true,
-                label = { Text("Chave") }, placeholder = { Text("Cole a chave") },
-                isError = prefs.chaveVelha,
-                supportingText = when {
-                    prefs.chaveVelha -> ({ Text("Mais de 10 meses: troque no portal.") })
-                    mensagem.isNotEmpty() -> ({ Text(mensagem) })
+            com.lepramim.ui.componentes.CampoTexto("Região", regiao, aoMudar = { regiao = it; vm.definirRegiao(it) })
+            com.lepramim.ui.componentes.CampoTexto(
+                "Chave", if (prefs.chave.isEmpty()) "" else "••••••••••••", somenteLeitura = true, dica = "Cole a chave",
+                erro = prefs.chaveVelha,
+                apoio = when {
+                    prefs.chaveVelha -> "Mais de 10 meses: troque no portal."
+                    mensagem.isNotEmpty() -> mensagem
                     else -> null
                 },
-                modifier = Modifier.fillMaxWidth(),
             )
             if (prefs.chave.isEmpty()) {
                 Button(modifier = Modifier.fillMaxWidth().height(48.dp), shape = FormaBotao, colors = com.lepramim.ui.theme.corBotao(), onClick = {
@@ -209,7 +213,7 @@ fun PaginaAzure(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -> Un
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(Espaco.g)) {
                     Button(modifier = Modifier.weight(1f).height(48.dp), shape = FormaBotao, colors = com.lepramim.ui.theme.corBotao(), onClick = vm::testar) { Text("Testar") }
-                    Button(modifier = Modifier.weight(1f).height(48.dp), shape = FormaBotao, colors = corBotaoRemover(), onClick = vm::removerChave) { Text("Remover") }
+                    Button(modifier = Modifier.weight(1f).height(48.dp), shape = FormaBotao, colors = corBotaoRemover(), onClick = { remover = "chave" }) { Text("Remover") }
                 }
             }
         }
@@ -264,28 +268,13 @@ fun PaginaAzure(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -> Un
             var tenant by remember(prefs.monTenant) { mutableStateOf(prefs.monTenant) }
             var assinatura by remember(prefs.monAssinatura) { mutableStateOf(prefs.monAssinatura) }
             var recurso by remember(prefs.monRecurso) { mutableStateOf(prefs.monRecurso) }
-            OutlinedTextField(
-                value = app, readOnly = travado, onValueChange = { app = it; vm.definirMonApp(it) },
-                singleLine = true, label = { Text("ID do aplicativo") }, modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = tenant, readOnly = travado, onValueChange = { tenant = it; vm.definirMonTenant(it) },
-                singleLine = true, label = { Text("ID do diretório") }, modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = recurso, readOnly = travado, onValueChange = { recurso = it; vm.definirMonRecurso(it) },
-                singleLine = true, label = { Text("Recurso") }, modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = assinatura, readOnly = travado, onValueChange = { assinatura = it; vm.definirMonAssinatura(it) },
-                singleLine = true, label = { Text("ID da assinatura") }, modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = if (prefs.monSegredo.isEmpty()) "" else "••••••••••••",
-                onValueChange = {}, readOnly = true, singleLine = true,
-                label = { Text("Valor") }, placeholder = { Text("Cole o valor") },
-                supportingText = if (mensagemMonitor.isNotEmpty()) ({ Text(mensagemMonitor) }) else null,
-                modifier = Modifier.fillMaxWidth(),
+            com.lepramim.ui.componentes.CampoTexto("ID do aplicativo", app, aoMudar = { app = it; vm.definirMonApp(it) }, somenteLeitura = travado)
+            com.lepramim.ui.componentes.CampoTexto("ID do diretório", tenant, aoMudar = { tenant = it; vm.definirMonTenant(it) }, somenteLeitura = travado)
+            com.lepramim.ui.componentes.CampoTexto("Recurso", recurso, aoMudar = { recurso = it; vm.definirMonRecurso(it) }, somenteLeitura = travado)
+            com.lepramim.ui.componentes.CampoTexto("ID da assinatura", assinatura, aoMudar = { assinatura = it; vm.definirMonAssinatura(it) }, somenteLeitura = travado)
+            com.lepramim.ui.componentes.CampoTexto(
+                "Valor", if (prefs.monSegredo.isEmpty()) "" else "••••••••••••", somenteLeitura = true, dica = "Cole o valor",
+                apoio = mensagemMonitor.ifEmpty { null },
             )
             if (prefs.monSegredo.isEmpty()) {
                 Button(modifier = Modifier.fillMaxWidth().height(48.dp), shape = FormaBotao, colors = com.lepramim.ui.theme.corBotao(), onClick = {
@@ -296,7 +285,7 @@ fun PaginaAzure(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -> Un
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(Espaco.g)) {
                     Button(modifier = Modifier.weight(1f).height(48.dp), shape = FormaBotao, colors = com.lepramim.ui.theme.corBotao(), onClick = { vm.atualizarPortal() }) { Text("Atualizar") }
-                    Button(modifier = Modifier.weight(1f).height(48.dp), shape = FormaBotao, colors = corBotaoRemover(), onClick = vm::removerMonitor) { Text("Remover") }
+                    Button(modifier = Modifier.weight(1f).height(48.dp), shape = FormaBotao, colors = corBotaoRemover(), onClick = { remover = "monitor" }) { Text("Remover") }
                 }
             }
           }
@@ -318,7 +307,13 @@ fun PaginaFiltros(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -> 
     }
     Pagina(Rota.FILTROS.titulo, voltar, avisos) {
         Secao("Padrão") {
-            LinhaSwitch("Ignorar Markdown", prefs.markdown, vm::definirMarkdown, resumo = "Não lê asteriscos, crases, # de título nem marcas de lista.")
+            LinhaSwitch("Ignorar Markdown", prefs.markdown, vm::definirMarkdown, resumo = "Não ler marcações de formatação.")
+        }
+        Secao("Limite de texto da página") {
+            com.lepramim.ui.componentes.Segmentado(
+                listOf(5_000 to "5 mil", 10_000 to "10 mil", 30_000 to "30 mil", 0 to "Tudo"),
+                prefs.limiteLink,
+            ) { vm.definirLimiteLink(it) }
         }
         Secao("Seus filtros") {
             Text(
@@ -331,13 +326,9 @@ fun PaginaFiltros(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -> 
                     IconButton(onClick = { vm.removerFiltro(f) }) { Icon(Icons.Outlined.Close, contentDescription = "Remover") }
                 }
             }
-            OutlinedTextField(
-                value = novo, onValueChange = { novo = it; erro = null },
-                singleLine = true, label = { Text("Expressão regular") },
-                textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
-                isError = erro != null,
-                supportingText = { Text(erro ?: "Só a expressão, sem barras. Exemplo: #+") },
-                modifier = Modifier.fillMaxWidth(),
+            com.lepramim.ui.componentes.CampoTexto(
+                "Expressão regular", novo, aoMudar = { novo = it; erro = null }, mono = true,
+                erro = erro != null, apoio = erro ?: "Só a expressão, sem barras. Exemplo: #+",
             )
             Button(onClick = { adicionar() }, shape = FormaBotao, colors = com.lepramim.ui.theme.corBotao(), modifier = Modifier.fillMaxWidth().height(48.dp)) { Text("Adicionar") }
         }
