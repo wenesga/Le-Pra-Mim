@@ -184,13 +184,10 @@ fun PaginaAzure(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -> Un
     var remover by remember { mutableStateOf<String?>(null) }
 
     remover?.let { qual ->
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { remover = null },
-            title = { Text("Remover?") },
-            text = { Text(if (qual == "chave") "Remover a chave da Azure?" else "Remover o valor do portal?") },
-            confirmButton = { androidx.compose.material3.TextButton(onClick = { if (qual == "chave") vm.removerChave() else vm.removerMonitor(); remover = null }) { Text("Remover") } },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { remover = null }) { Text("Cancelar") } },
-        )
+        com.lepramim.ui.componentes.CaixaDialogo(
+            titulo = "Remover?", aoFechar = { remover = null }, textoAcao = "Remover", destrutivo = true,
+            aoConfirmar = { if (qual == "chave") vm.removerChave() else vm.removerMonitor(); remover = null },
+        ) { com.lepramim.ui.componentes.TextoDaCaixa(if (qual == "chave") "Remover a chave da Azure?" else "Remover o valor do portal?") }
     }
     Pagina(Rota.AZURE.titulo, voltar, avisos) {
         Secao("Conexão") {

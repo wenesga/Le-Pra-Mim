@@ -21,18 +21,15 @@ fun DialogoExportar(
     val restam = (Preferencias.COTA_AZURE - prefs.usadosNoMes).coerceAtLeast(0)
     val minutos = Math.round(gasto / cps / 60f).coerceAtLeast(1)
     val cabe = gasto <= restam
-    AlertDialog(
-        onDismissRequest = aoCancelar,
-        title = { Text("Exportar MP3") },
-        text = {
-            Text(
-                "Cerca de $minutos min de áudio, %,d caracteres.\nRestam %,d este mês.".format(Locale("pt", "BR"), gasto, restam) +
-                    if (cabe) "" else "\n\nNão cabe na cota do mês.",
-            )
-        },
-        confirmButton = { TextButton(enabled = cabe && gasto > 0, onClick = aoConfirmar) { Text("Exportar") } },
-        dismissButton = { TextButton(onClick = aoCancelar) { Text("Cancelar") } },
-    )
+    com.lepramim.ui.componentes.CaixaDialogo(
+        titulo = "Exportar MP3", aoFechar = aoCancelar, textoAcao = "Exportar", aoConfirmar = aoConfirmar,
+        habilitado = cabe && gasto > 0,
+    ) {
+        com.lepramim.ui.componentes.TextoDaCaixa(
+            "Cerca de $minutos min de áudio, %,d caracteres.\nRestam %,d este mês.".format(Locale("pt", "BR"), gasto, restam) +
+                if (cabe) "" else "\n\nNão cabe na cota do mês.",
+        )
+    }
 }
 
 fun nomeDoMp3(): String =

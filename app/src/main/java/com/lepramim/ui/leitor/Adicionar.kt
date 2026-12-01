@@ -147,18 +147,15 @@ private fun DialogoLink(aoConfirmar: (String) -> Unit, aoCancelar: () -> Unit) {
     var endereco by rememberSaveable {
         mutableStateOf(com.lepramim.leitura.Leitura.copiado(contexto)?.trim()?.takeIf { it.startsWith("http", ignoreCase = true) && !it.contains(' ') }.orEmpty())
     }
-    AlertDialog(
-        onDismissRequest = aoCancelar,
-        title = { Text("Link da web") },
-        text = {
-            com.lepramim.ui.componentes.CampoTexto(
-                "", endereco, aoMudar = { endereco = it }, dica = "https://exemplo.com/…",
-                teclado = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri),
-            )
-        },
-        confirmButton = { TextButton(onClick = { aoConfirmar(endereco) }, enabled = endereco.isNotBlank()) { Text("Continuar") } },
-        dismissButton = { TextButton(onClick = aoCancelar) { Text("Cancelar") } },
-    )
+    com.lepramim.ui.componentes.CaixaDialogo(
+        titulo = "Link da web", aoFechar = aoCancelar, textoAcao = "OK", aoConfirmar = { aoConfirmar(endereco) },
+        habilitado = endereco.isNotBlank(),
+    ) {
+        com.lepramim.ui.componentes.CampoTexto(
+            "", endereco, aoMudar = { endereco = it }, dica = "https://exemplo.com/…",
+            teclado = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri),
+        )
+    }
 }
 
 /** Textos guardados: toque abre na Leitura; o menu renomeia ou exclui. */
@@ -182,22 +179,16 @@ private fun ListaBiblioteca(vm: LeitorViewModel, aoAbrir: () -> Unit) {
 
     renomear?.let { item ->
         var novo by remember(item.id) { mutableStateOf(item.titulo) }
-        AlertDialog(
-            onDismissRequest = { renomear = null },
-            title = { Text("Renomear") },
-            text = { com.lepramim.ui.componentes.CampoTexto("", novo, aoMudar = { novo = it }) },
-            confirmButton = { TextButton(onClick = { vm.renomearItem(item.id, novo); renomear = null }, enabled = novo.isNotBlank()) { Text("Salvar") } },
-            dismissButton = { TextButton(onClick = { renomear = null }) { Text("Cancelar") } },
-        )
+        com.lepramim.ui.componentes.CaixaDialogo(
+            titulo = "Renomear", aoFechar = { renomear = null }, textoAcao = "OK",
+            aoConfirmar = { vm.renomearItem(item.id, novo); renomear = null }, habilitado = novo.isNotBlank(),
+        ) { com.lepramim.ui.componentes.CampoTexto("", novo, aoMudar = { novo = it }) }
     }
     excluir?.let { item ->
-        AlertDialog(
-            onDismissRequest = { excluir = null },
-            title = { Text("Excluir?") },
-            text = { Text("Excluir este arquivo?") },
-            confirmButton = { TextButton(onClick = { vm.excluirItem(item.id); excluir = null }) { Text("Excluir") } },
-            dismissButton = { TextButton(onClick = { excluir = null }) { Text("Cancelar") } },
-        )
+        com.lepramim.ui.componentes.CaixaDialogo(
+            titulo = "Excluir?", aoFechar = { excluir = null }, textoAcao = "Excluir", destrutivo = true,
+            aoConfirmar = { vm.excluirItem(item.id); excluir = null },
+        ) { com.lepramim.ui.componentes.TextoDaCaixa("Excluir este arquivo?") }
     }
 }
 
