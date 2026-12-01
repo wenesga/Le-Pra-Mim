@@ -193,8 +193,8 @@ private fun ListaBiblioteca(vm: LeitorViewModel, aoAbrir: () -> Unit) {
     excluir?.let { item ->
         AlertDialog(
             onDismissRequest = { excluir = null },
-            title = { Text("Excluir") },
-            text = { Text("Excluir \"${item.titulo}\" da biblioteca? Não dá para desfazer.") },
+            title = { Text("Excluir?") },
+            text = { Text("Excluir este arquivo?") },
             confirmButton = { TextButton(onClick = { vm.excluirItem(item.id); excluir = null }) { Text("Excluir") } },
             dismissButton = { TextButton(onClick = { excluir = null }) { Text("Cancelar") } },
         )
