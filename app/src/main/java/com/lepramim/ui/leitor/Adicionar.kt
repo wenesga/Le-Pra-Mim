@@ -93,26 +93,7 @@ fun PaginaRecursos(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rot
     val abrirDocumento = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.importar(uri)
     }
-    // Scanner de documento do Google: câmera com os quatro cantos e correção de perspectiva, ou imagem da galeria.
-    val escanear = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
-        val resultado = GmsDocumentScanningResult.fromActivityResultIntent(r.data)
-        val paginas = resultado?.pages?.map { it.imageUri }.orEmpty()
-        if (paginas.isNotEmpty()) vm.lerImagens(paginas)
-    }
-    val digitalizar: () -> Unit = {
-        val opcoes = GmsDocumentScannerOptions.Builder()
-            .setGalleryImportAllowed(true)
-            .setPageLimit(10)
-            .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
-            .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_BASE)
-            .build()
-        val atividade = contexto as? android.app.Activity
-        if (atividade != null) {
-            GmsDocumentScanning.getClient(opcoes).getStartScanIntent(atividade)
-                .addOnSuccessListener { escanear.launch(IntentSenderRequest.Builder(it).build()) }
-                .addOnFailureListener { escopo.launch { avisos.showSnackbar("O scanner não está disponível neste aparelho") } }
-        }
-    }
+    val digitalizar = rememberScanner(avisos) { vm.lerImagens(it) }
 
     Scaffold(snackbarHost = { HostAvisos(avisos) }, contentWindowInsets = WindowInsets.navigationBars) { margens ->
     Column(

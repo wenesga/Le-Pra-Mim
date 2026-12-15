@@ -356,6 +356,15 @@ class LeitorViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Botão de câmera da Leitura: reconhece o texto das páginas e já lê, sem guardar na biblioteca. */
+    fun lerImagensAgora(imagens: List<Uri>) {
+        _aviso.value = "Reconhecendo o texto…"
+        com.lepramim.leitura.Imagens.texto(getApplication(), imagens) { texto ->
+            if (texto == null) _aviso.value = "Não encontrei texto na imagem"
+            else Leitura.ler(getApplication(), texto)
+        }
+    }
+
     /** Lê um arquivo TXT e põe o conteúdo no editor. Aceita UTF-8 e, se não for, Windows-1252 (TXT antigo). */
     fun importar(origem: Uri) {
         if (getApplication<Application>().contentResolver.getType(origem) == "application/pdf") { lerPdf(origem); return }

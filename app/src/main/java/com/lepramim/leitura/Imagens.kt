@@ -12,19 +12,40 @@ object Imagens {
 
     /** Texto de cada imagem, juntos com uma linha em branco entre páginas; null se nada foi reconhecido. */
     fun texto(contexto: Context, imagens: List<Uri>, pronto: (String?) -> Unit) {
-        val partes = mutableListOf<String>()
-        fun proxima(i: Int) {
-            if (i >= imagens.size) {
-                pronto(partes.joinToString("\n\n").trim().ifEmpty { null })
-                return
+        val principal = android.os.Handler(android.os.Looper.getMainLooper())
+        // Abrir a foto e reconhecer pesa: fora da thread principal; o resultado volta para ela.
+        Thread {
+            val partes = imagens.mapNotNull { uri ->
+                runCatching {
+                    val imagem = comMargem(abrir(contexto, uri))
+                    val t = com.google.android.gms.tasks.Tasks.await(reconhecedor.process(InputImage.fromBitmap(imagem, 0)))
+                    imagem.recycle()
+                    Paragrafos.deTexto(t)
+                }.getOrNull()
             }
-            val imagem = runCatching { InputImage.fromFilePath(contexto, imagens[i]) }.getOrNull()
-            if (imagem == null) { proxima(i + 1); return }
-            reconhecedor.process(imagem)
-                .addOnSuccessListener { partes += it.text.trim(); proxima(i + 1) }
-                .addOnFailureListener { proxima(i + 1) }
+            val texto = partes.joinToString("\n\n").trim().ifEmpty { null }
+            principal.post { pronto(texto) }
+        }.start()
+    }
+
+    /** Abre a imagem já girada como a foto foi tirada, com no máximo 3000 px no lado maior (o ML Kit não precisa de mais). */
+    private fun abrir(contexto: Context, uri: Uri): android.graphics.Bitmap =
+        android.graphics.ImageDecoder.decodeBitmap(android.graphics.ImageDecoder.createSource(contexto.contentResolver, uri)) { decoder, info, _ ->
+            decoder.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
+            val maior = maxOf(info.size.width, info.size.height)
+            if (maior > 3000) decoder.setTargetSize(info.size.width * 3000 / maior, info.size.height * 3000 / maior)
         }
-        proxima(0)
+
+    /** Faixa branca em volta: o ML Kit costuma pular a linha encostada na borda da imagem. */
+    private fun comMargem(imagem: android.graphics.Bitmap): android.graphics.Bitmap {
+        val m = maxOf(imagem.width, imagem.height) / 20
+        val nova = android.graphics.Bitmap.createBitmap(imagem.width + 2 * m, imagem.height + 2 * m, android.graphics.Bitmap.Config.ARGB_8888)
+        android.graphics.Canvas(nova).apply {
+            drawColor(android.graphics.Color.WHITE)
+            drawBitmap(imagem, m.toFloat(), m.toFloat(), null)
+        }
+        imagem.recycle()
+        return nova
     }
 
     /**
@@ -57,7 +78,7 @@ object Imagens {
                         )
                         imagem.eraseColor(android.graphics.Color.WHITE)
                         pagina.render(imagem, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                        val texto = com.google.android.gms.tasks.Tasks.await(reconhecedor.process(InputImage.fromBitmap(imagem, 0))).text.trim()
+                        val texto = Paragrafos.deTexto(com.google.android.gms.tasks.Tasks.await(reconhecedor.process(InputImage.fromBitmap(imagem, 0))))
                         imagem.recycle()
                         if (texto.isNotEmpty()) partes += texto
                     }

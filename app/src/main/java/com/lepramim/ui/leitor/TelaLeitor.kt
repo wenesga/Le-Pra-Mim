@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.DropdownMenu
@@ -110,6 +111,8 @@ fun TelaLeitor(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rota) -
         }
     }
 
+    val escanear = rememberScanner(avisos) { vm.lerImagensAgora(it) }
+
     if (confirmar) DialogoExportar(
         texto = texto, cps = cps, prefs = prefs,
         aoConfirmar = { confirmar = false; criarMp3.launch(nomeDoMp3()) },
@@ -133,8 +136,8 @@ fun TelaLeitor(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rota) -
                         Box {
                             AssistChip(
                                 onClick = { vozAberta = true },
-                                label = { Text(nomeDaVozAzure(prefs.vozAzure, opcoes)) },
-                                leadingIcon = { Icon(Icons.AutoMirrored.Outlined.VolumeUp, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                                // Sem o ícone de alto-falante, para caber a câmera na barra; o nome nunca quebra.
+                                label = { Text(nomeDaVozAzure(prefs.vozAzure, opcoes), maxLines = 1, softWrap = false) },
                                 trailingIcon = { Icon(Icons.Outlined.ExpandMore, contentDescription = null, modifier = Modifier.size(18.dp)) },
                             )
                             // Um toque na voz já troca, e a leitura continua do ponto em que estava.
@@ -170,6 +173,8 @@ fun TelaLeitor(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rota) -
                     IconButton(onClick = { Leitura.limpar(contexto) }, enabled = texto.isNotEmpty()) {
                         Icon(Icons.Outlined.Delete, contentDescription = "Limpar")
                     }
+                    // Câmera: scanner do Google, reconhece o texto e já lê.
+                    IconButton(onClick = escanear) { Icon(Icons.Outlined.PhotoCamera, contentDescription = "Câmera") }
                     IconButton(onClick = colar) { Icon(Icons.Outlined.ContentPaste, contentDescription = "Colar") }
                     // O menu fica preso ao botão (no Box), para abrir no canto e não no começo da fileira.
                     Box {
