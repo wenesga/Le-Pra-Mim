@@ -68,6 +68,7 @@ fun Editor(
     modifier: Modifier = Modifier,
     achados: List<IntRange> = emptyList(),
     achado: IntRange? = null,
+    seguir: Boolean = true,
 ) {
     var valor by remember { mutableStateOf(TextFieldValue(texto)) }
     // Mudanças de fora (colar, limpar, serviço) entram no campo; o que foi digitado aqui já está nele.
@@ -126,8 +127,10 @@ fun Editor(
             escopo.launch { rolagem.animateScrollTo(topo) }
         }
     }
-    // Mantém a frase lida visível, um pouco abaixo do topo.
-    LaunchedEffect(trecho?.first, layout) {
+    // Mantém a frase lida visível, um pouco abaixo do topo. Com a busca aberta a tela fica com a busca
+    // (a voz continua); ao fechar, volta para a frase lida.
+    LaunchedEffect(trecho?.first, layout, seguir) {
+        if (!seguir) return@LaunchedEffect
         val l = layout ?: return@LaunchedEffect
         val inicio = trecho?.first ?: return@LaunchedEffect
         if (inicio >= l.layoutInput.text.length) return@LaunchedEffect

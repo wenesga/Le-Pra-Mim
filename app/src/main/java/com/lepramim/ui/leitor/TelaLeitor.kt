@@ -259,6 +259,7 @@ fun TelaLeitor(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rota) -
             aoTocar = { Leitura.lerDe(contexto, it) },
             achados = if (busca.aberta) busca.achados else emptyList(),
             achado = if (busca.aberta) busca.emFoco else null,
+            seguir = !busca.aberta,
             modifier = Modifier.padding(margens),
         )
     }
