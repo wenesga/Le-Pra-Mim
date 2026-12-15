@@ -166,7 +166,13 @@ fun TelaLeitor(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rota) -
                             tint = if (editando) MaterialTheme.colorScheme.primary else androidx.compose.material3.LocalContentColor.current,
                         )
                     }
+                    // Limpar fica à mão: para a leitura e tira o texto da tela (o Colar devolve).
+                    IconButton(onClick = { Leitura.limpar(contexto) }, enabled = texto.isNotEmpty()) {
+                        Icon(Icons.Outlined.Delete, contentDescription = "Limpar")
+                    }
                     IconButton(onClick = colar) { Icon(Icons.Outlined.ContentPaste, contentDescription = "Colar") }
+                    // O menu fica preso ao botão (no Box), para abrir no canto e não no começo da fileira.
+                    Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, contentDescription = "Mais") }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         val temTexto = texto.isNotEmpty()
@@ -181,15 +187,11 @@ fun TelaLeitor(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rota) -
                             onClick = { menu = false; vm.guardarAtual() },
                         )
                         DropdownMenuItem(
-                            text = { Text("Limpar") }, enabled = temTexto,
-                            leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
-                            onClick = { menu = false; Leitura.limpar(contexto) },
-                        )
-                        DropdownMenuItem(
                             text = { Text("Exportar") }, enabled = temTexto && exportando.isEmpty(),
                             leadingIcon = { Icon(Icons.Outlined.Download, contentDescription = null) },
                             onClick = { menu = false; exportar() },
                         )
+                    }
                     }
                 },
             )

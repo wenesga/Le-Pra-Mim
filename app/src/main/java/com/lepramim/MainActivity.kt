@@ -44,6 +44,8 @@ class MainActivity : ComponentActivity() {
         val loja = getSharedPreferences("copiado", MODE_PRIVATE)
         if (loja.getInt("ultimo", 0) == marca) return
         loja.edit().putInt("ultimo", marca).apply()
+        // Copiado antes da leitura atual (imagem ou texto compartilhado): não troca o que está lendo.
+        if (Leitura.inicio > 0 && Leitura.horaDoCopiado(this) < Leitura.inicio) return
         Leitura.ler(this, texto)
     }
 }
