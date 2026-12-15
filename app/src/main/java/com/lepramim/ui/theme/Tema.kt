@@ -34,15 +34,15 @@ fun corBotaoRemover() = ButtonDefaults.buttonColors(
     containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.error,
 )
 
-/** Controle deslizante: parte feita no tom do botão, parte restante no suave. */
+/** Controle deslizante: parte feita no tom do botão, parte restante no trilho do módulo. */
 @Composable
 fun corSlider() = SliderDefaults.colors(
     thumbColor = MaterialTheme.colorScheme.primary,
     activeTrackColor = MaterialTheme.colorScheme.primary,
-    inactiveTrackColor = MaterialTheme.colorScheme.primaryContainer,
+    inactiveTrackColor = com.wenes.tema.corTrilho(),
     inactiveTickColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
 )
 
-/** Trilho das barras de uso: o suave da cor. */
+/** Trilho das barras de uso: o do módulo do tema. */
 @Composable
-fun trilhoBarra() = MaterialTheme.colorScheme.primaryContainer
+fun trilhoBarra() = com.wenes.tema.corTrilho()
