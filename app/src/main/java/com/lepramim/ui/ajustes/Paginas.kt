@@ -86,9 +86,7 @@ import com.lepramim.ui.componentes.Pagina
 import com.lepramim.ui.componentes.Secao
 import com.lepramim.ui.theme.Espaco
 import com.lepramim.ui.theme.familia
-import com.lepramim.ui.theme.amostraDe
-import com.lepramim.ui.theme.amostraDoFundo
-import com.lepramim.ui.theme.nomeDaCor
+import com.wenes.tema.amostraDe
 import java.util.Locale
 
 private val PT = Locale("pt", "BR")
@@ -121,7 +119,7 @@ fun TelaAjustes(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rota) 
         Triple(Rota.FILTROS, Icons.Outlined.FilterAlt,
             (if (prefs.markdown) "Markdown" else "Sem Markdown") + " · " + prefs.filtros.size + " próprios"),
         Triple(Rota.APARENCIA, Icons.Outlined.Palette,
-            when (prefs.tema) { TemaApp.SISTEMA -> "Sistema"; TemaApp.CLARO -> "Claro"; TemaApp.ESCURO -> "Escuro" } + " · " + nomeDaCor(prefs.cor)),
+            prefs.tema.rotulo + " · " + prefs.cor.rotulo),
         Triple(Rota.BACKUP, Icons.Outlined.Backup, if (prefs.pastaBackup.isEmpty()) "Manual" else "Automático ligado"),
         Triple(Rota.ATALHOS, Icons.Outlined.TouchApp, "Marcar na tela: " + if (acessibilidade) "ligado" else "desligado"),
     )
@@ -248,7 +246,7 @@ fun PaginaAzure(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -> Un
         ) {
             Row(Modifier.padding(Espaco.gg), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Avançado", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                    Text("Avançado", style = MaterialTheme.typography.titleSmall, color = com.wenes.tema.textoDestaque())
                     Text(
                         "Consumo lido do portal da Azure",
                         style = MaterialTheme.typography.bodySmall,
@@ -257,7 +255,7 @@ fun PaginaAzure(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -> Un
                 }
                 Icon(
                     Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                    contentDescription = null, tint = MaterialTheme.colorScheme.primary,
+                    contentDescription = null, tint = com.wenes.tema.textoDestaque(),
                 )
             }
         }
@@ -353,12 +351,14 @@ fun PaginaAparencia(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -
             com.lepramim.ui.componentes.Divisor()
             val escuroAgora = prefs.tema == TemaApp.ESCURO || (prefs.tema == TemaApp.SISTEMA && androidx.compose.foundation.isSystemInDarkTheme())
             if (escuroAgora) {
-                Text("Fundo escuro · " + prefs.fundo.nome, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Escuro · " + prefs.fundo.rotulo, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val lado = tamanhoBolinha(maxWidth, FundoEscuro.entries.size)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     FundoEscuro.entries.forEach { opcao ->
                         val escolhida = opcao == prefs.fundo
                         Box(
-                            Modifier.size(40.dp).background(amostraDoFundo(opcao), CircleShape)
+                            Modifier.size(lado).background(com.wenes.tema.amostraDoFundo(opcao), CircleShape)
                                 .border(
                                     if (escolhida) 3.dp else 1.dp,
                                     if (escolhida) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
@@ -368,14 +368,19 @@ fun PaginaAparencia(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -
                         ) {}
                     }
                 }
+                }
             }
             if (escuroAgora) com.lepramim.ui.componentes.Divisor()
-            Text("Destaque · " + nomeDaCor(prefs.cor), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Destaque · " + prefs.cor.rotulo, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val cores = CorDestaque.disponiveis()
+            val contexto = androidx.compose.ui.platform.LocalContext.current
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val lado = tamanhoBolinha(maxWidth, cores.size)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                CorDestaque.entries.filter { it != CorDestaque.AUTOMATICA || android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S }.forEach { opcao ->
+                cores.forEach { opcao ->
                     val escolhida = opcao == prefs.cor
                     Box(
-                        Modifier.size(40.dp).background(amostraDe(opcao, escuroAgora, androidx.compose.ui.platform.LocalContext.current), CircleShape)
+                        Modifier.size(lado).background(amostraDe(opcao, escuroAgora, contexto, prefs.corCheia), CircleShape)
                             .then(if (escolhida) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier)
                             .clickable { vm.definirCor(opcao) },
                         contentAlignment = Alignment.Center,
@@ -387,6 +392,8 @@ fun PaginaAparencia(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -
                     }
                 }
             }
+            }
+            com.lepramim.ui.componentes.Segmentado(com.wenes.tema.EstilosDeCor, prefs.corCheia) { vm.definirCorCheia(it) }
         }
         Secao("Texto") {
             val tamanhos = com.lepramim.data.TamanhoTexto.entries
@@ -442,3 +449,7 @@ fun PaginaAtalhos(avisos: SnackbarHostState, voltar: () -> Unit) {
         }
     }
 }
+
+/** Bolinha de 40 dp; com muitas cores, encolhe para caber na linha com folga mínima de 6 dp. */
+private fun tamanhoBolinha(largura: androidx.compose.ui.unit.Dp, quantidade: Int) =
+    minOf(40.dp, (largura - 6.dp * (quantidade - 1)) / quantidade)

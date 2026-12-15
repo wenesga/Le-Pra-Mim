@@ -174,7 +174,7 @@ fun Secao(titulo: String, neutro: Boolean = false, cartao: Boolean = true, marge
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Espaco.g)) {
         Text(
             titulo, style = MaterialTheme.typography.titleSmall,
-            color = if (neutro) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+            color = if (neutro) MaterialTheme.colorScheme.onSurfaceVariant else com.wenes.tema.textoDestaque(),
         )
         if (cartao) {
             val forma = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
@@ -279,7 +279,7 @@ fun Seletor(
                     text = {
                         Text(
                             nome,
-                            color = if (atual) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                            color = if (atual) com.wenes.tema.textoDestaque() else Color.Unspecified,
                             fontWeight = if (atual) FontWeight.Bold else null,
                         )
                     },
@@ -290,7 +290,7 @@ fun Seletor(
                                 Icon(
                                     if (fav) Icons.Filled.Star else Icons.Outlined.StarBorder,
                                     contentDescription = "Favorita",
-                                    tint = if (fav) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = if (fav) com.wenes.tema.textoDestaque() else MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }

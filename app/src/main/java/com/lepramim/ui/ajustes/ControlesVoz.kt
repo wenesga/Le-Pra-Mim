@@ -79,7 +79,7 @@ fun ControleVelocidade(vm: LeitorViewModel) {
     var velocidade by remember(prefs.velocidade) { mutableFloatStateOf(prefs.velocidade) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text("Velocidade", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Text(formatarVelocidade(velocidade), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(formatarVelocidade(velocidade), style = MaterialTheme.typography.labelLarge, color = com.wenes.tema.textoDestaque())
     }
     Slider(
         value = velocidade, onValueChange = { velocidade = it },

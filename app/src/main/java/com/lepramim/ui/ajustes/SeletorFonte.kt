@@ -62,7 +62,7 @@ fun SeletorFonte(atual: FonteTexto, tamanho: Int, aoEscolher: (FonteTexto) -> Un
                         titulo,
                         Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 4.dp),
                         style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = com.wenes.tema.textoDestaque(),
                     )
                 }
                 items(lista) { f ->
@@ -76,7 +76,7 @@ fun SeletorFonte(atual: FonteTexto, tamanho: Int, aoEscolher: (FonteTexto) -> Un
                         Text(
                             f.nome,
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (escolhida) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (escolhida) com.wenes.tema.textoDestaque() else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(AMOSTRA, fontFamily = f.familia(), fontSize = 19.sp)
                     }

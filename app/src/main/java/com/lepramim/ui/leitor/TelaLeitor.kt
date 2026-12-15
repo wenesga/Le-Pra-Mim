@@ -154,7 +154,7 @@ fun TelaLeitor(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rota) -
                                         text = {
                                             Text(
                                                 nome,
-                                                color = if (atual) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                                                color = if (atual) com.wenes.tema.textoDestaque() else Color.Unspecified,
                                                 fontWeight = if (atual) FontWeight.Bold else null,
                                             )
                                         },
@@ -169,7 +169,7 @@ fun TelaLeitor(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rota) -
                     IconButton(onClick = { editando = !editando }) {
                         Icon(
                             Icons.Outlined.Edit, contentDescription = "Editar",
-                            tint = if (editando) MaterialTheme.colorScheme.primary else androidx.compose.material3.LocalContentColor.current,
+                            tint = if (editando) com.wenes.tema.textoDestaque() else androidx.compose.material3.LocalContentColor.current,
                         )
                     }
                     // Limpar fica à mão: para a leitura e tira o texto da tela (o Colar devolve).

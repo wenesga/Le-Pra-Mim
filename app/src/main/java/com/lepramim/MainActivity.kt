@@ -13,7 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lepramim.ui.LeitorViewModel
 import com.lepramim.ui.AppLeitor
-import com.lepramim.ui.theme.TemaLeitor
+import com.wenes.tema.TemaPadrao
 
 class MainActivity : ComponentActivity() {
     private val vm: LeitorViewModel by viewModels()
@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             val prefs by vm.prefs.collectAsStateWithLifecycle()
-            TemaLeitor(prefs.cor, prefs.tema, prefs.fundo) { AppLeitor(vm) }
+            TemaPadrao(modo = prefs.tema, cor = prefs.cor, cheia = prefs.corCheia, fundo = prefs.fundo) { AppLeitor(vm) }
         }
     }
 

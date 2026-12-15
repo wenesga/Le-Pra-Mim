@@ -11,45 +11,15 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-/** Tons de uma cor num tema: botão (e texto/ícone destacado), texto sobre o botão, fundo suave e texto sobre o suave. */
-class Tom(val botao: Long, val noBotao: Long, val suave: Long, val noSuave: Long)
+// Cor de destaque, fundo escuro e modo vêm do módulo compartilhado Tema-Padrao.
+typealias CorDestaque = com.wenes.tema.CorDestaque
+typealias FundoEscuro = com.wenes.tema.FundoEscuro
+typealias TemaApp = com.wenes.tema.ModoTema
 
-/**
- * Cor de destaque do app: cores cheias com texto branco, iguais no claro e no escuro, como no Organizador Pro
- * (o verde vivo dele virou o marrom do Ciclo Treino; o roxo virou o índigo, e o laranja o vinho, também do Ciclo Treino).
- * O suave (primaryContainer) sai da mesma cor: bem claro no tema claro, bem escuro no escuro.
- */
-enum class CorDestaque(val nome: String, val claro: Tom, val escuro: Tom) {
-    /** Android 12+: cor do papel de parede; os valores são só reserva. */
-    AUTOMATICA("Automática", cheio(0xFF50545E, false), cheio(0xFF50545E, true)),
-    AZUL("Azul", cheio(0xFF3D7FEF, false), cheio(0xFF2F6FEB, true)),
-    INDIGO("Índigo", cheio(0xFF5C6BC0, false), cheio(0xFF5F66A6, true)),
-    TURQUESA("Turquesa", cheio(0xFF1F8F85, false), cheio(0xFF1F8F85, true)),
-    MARROM("Marrom", cheio(0xFF8C6446, false), cheio(0xFF8B7263, true)),
-    VINHO("Vinho", cheio(0xFFA9445A, false), cheio(0xFFA9445A, true)),
-    CINZA("Cinza", cheio(0xFF50545E, false), Tom(0xFFB4B7BD, 0xFF1B1C1F, mistura(0xFFB4B7BD, 0xFF0F0F0F, 0.70f), 0xFFE3E5E8)),
-}
-
-/** Cor cheia: botão na própria cor e texto branco; o suave é a cor misturada ao branco (claro) ou ao quase preto (escuro). */
-private fun cheio(c: Long, escuro: Boolean): Tom =
-    if (escuro) Tom(c, 0xFFFFFFFF, mistura(c, 0xFF0F0F0F, 0.60f), mistura(c, 0xFFFFFFFF, 0.80f))
-    else Tom(c, 0xFFFFFFFF, mistura(c, 0xFFFFFFFF, 0.85f), mistura(c, 0xFF000000, 0.65f))
-
-/** Mistura de duas cores ARGB: [t] = 0 dá [a], 1 dá [b]. */
-private fun mistura(a: Long, b: Long, t: Float): Long {
-    fun canal(x: Long, s: Int) = ((x shr s) and 0xFF).toFloat()
-    fun m(s: Int) = (canal(a, s) + (canal(b, s) - canal(a, s)) * t).toLong().coerceIn(0, 255) shl s
-    return 0xFF000000 or m(16) or m(8) or m(0)
-}
-
-/** Fundo do tema escuro (as variações do Ciclo Treino; independe da cor de destaque). */
-enum class FundoEscuro(val nome: String) {
-    PRETO("Preto"), PETROLEO("Petróleo"), MARINHO("Marinho"),
-    VINHO_PROFUNDO("Vinho profundo"), GRAFITE("Grafite"), VERDE_PROFUNDO("Verde profundo"), ROXO_PROFUNDO("Roxo profundo"),
-}
-
-/** Tema do app: segue o sistema ou fica fixo. */
-enum class TemaApp { SISTEMA, CLARO, ESCURO }
+/** Lê o fundo guardado, aceitando os nomes de antes do módulo do tema. */
+private fun fundoDeNome(nome: String?) = FundoEscuro.deNome(
+    when (nome) { "VINHO_PROFUNDO" -> "VINHO"; "VERDE_PROFUNDO" -> "VERDE"; "ROXO_PROFUNDO" -> "ROXO"; else -> nome },
+)
 
 /** Tamanho do texto da tela principal, em sp. */
 enum class TamanhoTexto(val sp: Int, val nome: String) {
@@ -90,7 +60,9 @@ data class Preferencias(
     val favoritas: List<String> = emptyList(),
     val caracteres: Long = 0L,
     val mes: String = "",
-    val cor: CorDestaque = CorDestaque.AZUL,
+    val cor: CorDestaque = CorDestaque.AZUL_ACO,
+    /** Cor de destaque cheia (padrão) ou suave, no estilo do Material 3. */
+    val corCheia: Boolean = true,
     val tema: TemaApp = TemaApp.SISTEMA,
     val fundo: FundoEscuro = FundoEscuro.MARINHO,
     val markdown: Boolean = true,
@@ -149,6 +121,7 @@ private object Chaves {
     val caracteres = longPreferencesKey("caracteres")
     val mes = stringPreferencesKey("mes")
     val cor = stringPreferencesKey("cor")
+    val corCheia = booleanPreferencesKey("corCheia")
     val tema = stringPreferencesKey("tema")
     val fundo = stringPreferencesKey("fundo")
     val markdown = booleanPreferencesKey("markdown")
@@ -182,9 +155,10 @@ class Repositorio(private val contexto: Context) {
             favoritas = it[Chaves.favoritas].orEmpty().split('\n').filter { f -> f.isNotEmpty() },
             caracteres = it[Chaves.caracteres] ?: 0L,
             mes = it[Chaves.mes] ?: "",
-            cor = runCatching { CorDestaque.valueOf(it[Chaves.cor] ?: "") }.getOrDefault(CorDestaque.AZUL),
+            cor = CorDestaque.deNome(it[Chaves.cor]), // o Azul antigo vira Azul-aço
+            corCheia = it[Chaves.corCheia] ?: true,
             tema = runCatching { TemaApp.valueOf(it[Chaves.tema] ?: "") }.getOrDefault(if (it[Chaves.tema] == "PRETO") TemaApp.ESCURO else TemaApp.SISTEMA),
-            fundo = runCatching { FundoEscuro.valueOf(it[Chaves.fundo] ?: "") }.getOrDefault(FundoEscuro.MARINHO),
+            fundo = fundoDeNome(it[Chaves.fundo]),
             markdown = it[Chaves.markdown] ?: true,
             limiteLink = it[Chaves.limiteLink] ?: 30_000,
             tamanho = runCatching { TamanhoTexto.valueOf(it[Chaves.tamanho] ?: "") }.getOrDefault(TamanhoTexto.MEDIO),
@@ -208,6 +182,7 @@ class Repositorio(private val contexto: Context) {
     suspend fun definirFrequenciaBackup(f: FrequenciaBackup) = contexto.loja.edit { it[Chaves.frequenciaBackup] = f.name }
     suspend fun definirUltimoBackup(quando: Long) = contexto.loja.edit { it[Chaves.ultimoBackup] = quando }
     suspend fun definirCor(c: CorDestaque) = contexto.loja.edit { it[Chaves.cor] = c.name }
+    suspend fun definirCorCheia(v: Boolean) = contexto.loja.edit { it[Chaves.corCheia] = v }
     suspend fun definirFundo(f: FundoEscuro) = contexto.loja.edit { it[Chaves.fundo] = f.name }
     suspend fun definirTema(t: TemaApp) = contexto.loja.edit { it[Chaves.tema] = t.name }
     suspend fun definirTamanho(t: TamanhoTexto) = contexto.loja.edit { it[Chaves.tamanho] = t.name }
