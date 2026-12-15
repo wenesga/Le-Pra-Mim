@@ -62,7 +62,7 @@ fun SeletorFonte(atual: FonteTexto, tamanho: Int, aoEscolher: (FonteTexto) -> Un
                         titulo,
                         Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 4.dp),
                         style = MaterialTheme.typography.titleSmall,
-                        color = com.wenes.tema.textoDestaque(),
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 items(lista) { f ->

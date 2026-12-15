@@ -217,7 +217,7 @@ fun Editor(
                             Column {
                                 Text(if (editavel) "Digite ou cole o texto" else "Cole o texto", style = estilo, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Spacer(Modifier.size(Espaco.xg))
-                                FilledTonalButton(onClick = aoColar) {
+                                FilledTonalButton(onClick = aoColar, shape = com.lepramim.ui.theme.FormaBotao, colors = com.lepramim.ui.theme.corBotaoSuave(), modifier = Modifier.heightIn(min = 48.dp)) {
                                     Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.size(Espaco.m))
                                     Text("Colar")

@@ -141,7 +141,7 @@ fun BarraPlayer(
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    TextButton(onClick = { expandido = !expandido }) { Text(formatarVelocidade(velocidade)) }
+                    TextButton(onClick = { expandido = !expandido }, colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = com.wenes.tema.textoDestaque())) { Text(formatarVelocidade(velocidade)) }
                 }
                 IconButton(onClick = aoVoltar, enabled = situacao != Situacao.PARADO, modifier = Modifier.size(44.dp)) {
                     Icon(Icons.Outlined.SkipPrevious, contentDescription = "Voltar", modifier = Modifier.size(28.dp), tint = if (situacao != Situacao.PARADO) MaterialTheme.colorScheme.onSurface else androidx.compose.material3.LocalContentColor.current.copy(alpha = 0.38f))

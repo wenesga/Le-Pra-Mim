@@ -174,7 +174,7 @@ fun Secao(titulo: String, neutro: Boolean = false, cartao: Boolean = true, marge
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Espaco.g)) {
         Text(
             titulo, style = MaterialTheme.typography.titleSmall,
-            color = if (neutro) MaterialTheme.colorScheme.onSurfaceVariant else com.wenes.tema.textoDestaque(),
+            color = if (neutro) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
         )
         if (cartao) {
             val forma = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
