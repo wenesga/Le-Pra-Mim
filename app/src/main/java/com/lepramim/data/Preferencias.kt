@@ -14,16 +14,32 @@ import kotlinx.coroutines.flow.map
 /** Tons de uma cor num tema: botão (e texto/ícone destacado), texto sobre o botão, fundo suave e texto sobre o suave. */
 class Tom(val botao: Long, val noBotao: Long, val suave: Long, val noSuave: Long)
 
-/** Cor de destaque do app (padrão dos apps do Wenes): botão e suave, no claro e no escuro. */
+/**
+ * Cor de destaque do app: cores cheias com texto branco, iguais no claro e no escuro, como no Organizador Pro
+ * (o verde vivo dele virou o marrom do Ciclo Treino; o roxo virou o índigo, e o laranja o vinho, também do Ciclo Treino).
+ * O suave (primaryContainer) sai da mesma cor: bem claro no tema claro, bem escuro no escuro.
+ */
 enum class CorDestaque(val nome: String, val claro: Tom, val escuro: Tom) {
     /** Android 12+: cor do papel de parede; os valores são só reserva. */
-    AUTOMATICA("Automática", Tom(0xFF50545E, 0xFFFFFFFF, 0xFFE3E5E8, 0xFF1B1C1E), Tom(0xFFC2C5CB, 0xFF1B1C1E, 0xFF3D4148, 0xFFE3E5E8)),
-    AZUL("Azul", Tom(0xFF1D56A5, 0xFFFFFFFF, 0xFFD1E2FA, 0xFF0B203D), Tom(0xFF9DC0F1, 0xFF0C1C31, 0xFF243D60, 0xFFD6E3F5)),
-    AZUL_ACO("Azul-aço", Tom(0xFF3F6383, 0xFFFFFFFF, 0xFFDEE6ED, 0xFF0B253D), Tom(0xFFB0C8DD, 0xFF0C2031, 0xFF344351, 0xFFD6E7F5)),
-    VERDE("Verde", Tom(0xFF257E5E, 0xFFFFFFFF, 0xFFE0F0EA, 0xFF0B3D2A), Tom(0xFF80C6B1, 0xFF0C3126, 0xFF283E37, 0xFFD6F5EC)),
-    TURQUESA("Turquesa", Tom(0xFF2D7670, 0xFFFFFFFF, 0xFFDCEAE9, 0xFF0B3D39), Tom(0xFF81CFC9, 0xFF0C312E, 0xFF2A4644, 0xFFD6F5F2)),
-    LARANJA("Laranja", Tom(0xFF946E4C, 0xFFFFFFFF, 0xFFF0EAE5, 0xFF3D220B), Tom(0xFFF1C09D, 0xFF311C0C, 0xFF603D24, 0xFFF5E3D6)),
-    CINZA("Cinza", Tom(0xFF50545E, 0xFFFFFFFF, 0xFFE3E5E8, 0xFF0B1B3D), Tom(0xFFC2C5CB, 0xFF0C1831, 0xFF3D4148, 0xFFD6E0F5)),
+    AUTOMATICA("Automática", cheio(0xFF50545E, false), cheio(0xFF50545E, true)),
+    AZUL("Azul", cheio(0xFF3D7FEF, false), cheio(0xFF2F6FEB, true)),
+    INDIGO("Índigo", cheio(0xFF5C6BC0, false), cheio(0xFF5F66A6, true)),
+    TURQUESA("Turquesa", cheio(0xFF1F8F85, false), cheio(0xFF1F8F85, true)),
+    MARROM("Marrom", cheio(0xFF8C6446, false), cheio(0xFF8B7263, true)),
+    VINHO("Vinho", cheio(0xFFA9445A, false), cheio(0xFFA9445A, true)),
+    CINZA("Cinza", cheio(0xFF50545E, false), Tom(0xFFB4B7BD, 0xFF1B1C1F, mistura(0xFFB4B7BD, 0xFF0F0F0F, 0.70f), 0xFFE3E5E8)),
+}
+
+/** Cor cheia: botão na própria cor e texto branco; o suave é a cor misturada ao branco (claro) ou ao quase preto (escuro). */
+private fun cheio(c: Long, escuro: Boolean): Tom =
+    if (escuro) Tom(c, 0xFFFFFFFF, mistura(c, 0xFF0F0F0F, 0.60f), mistura(c, 0xFFFFFFFF, 0.80f))
+    else Tom(c, 0xFFFFFFFF, mistura(c, 0xFFFFFFFF, 0.85f), mistura(c, 0xFF000000, 0.65f))
+
+/** Mistura de duas cores ARGB: [t] = 0 dá [a], 1 dá [b]. */
+private fun mistura(a: Long, b: Long, t: Float): Long {
+    fun canal(x: Long, s: Int) = ((x shr s) and 0xFF).toFloat()
+    fun m(s: Int) = (canal(a, s) + (canal(b, s) - canal(a, s)) * t).toLong().coerceIn(0, 255) shl s
+    return 0xFF000000 or m(16) or m(8) or m(0)
 }
 
 /** Fundo do tema escuro (as variações do Ciclo Treino; independe da cor de destaque). */
@@ -74,7 +90,7 @@ data class Preferencias(
     val favoritas: List<String> = emptyList(),
     val caracteres: Long = 0L,
     val mes: String = "",
-    val cor: CorDestaque = CorDestaque.VERDE,
+    val cor: CorDestaque = CorDestaque.AZUL,
     val tema: TemaApp = TemaApp.SISTEMA,
     val fundo: FundoEscuro = FundoEscuro.MARINHO,
     val markdown: Boolean = true,
@@ -166,7 +182,7 @@ class Repositorio(private val contexto: Context) {
             favoritas = it[Chaves.favoritas].orEmpty().split('\n').filter { f -> f.isNotEmpty() },
             caracteres = it[Chaves.caracteres] ?: 0L,
             mes = it[Chaves.mes] ?: "",
-            cor = runCatching { CorDestaque.valueOf(it[Chaves.cor] ?: "") }.getOrDefault(CorDestaque.VERDE),
+            cor = runCatching { CorDestaque.valueOf(it[Chaves.cor] ?: "") }.getOrDefault(CorDestaque.AZUL),
             tema = runCatching { TemaApp.valueOf(it[Chaves.tema] ?: "") }.getOrDefault(if (it[Chaves.tema] == "PRETO") TemaApp.ESCURO else TemaApp.SISTEMA),
             fundo = runCatching { FundoEscuro.valueOf(it[Chaves.fundo] ?: "") }.getOrDefault(FundoEscuro.MARINHO),
             markdown = it[Chaves.markdown] ?: true,

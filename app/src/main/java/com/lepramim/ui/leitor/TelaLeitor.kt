@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.DropdownMenu
@@ -86,6 +87,8 @@ fun TelaLeitor(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rota) -
     var menu by remember { mutableStateOf(false) }
     // O teclado só abre com a edição ligada; por padrão o texto é só para leitura.
     var editando by rememberSaveable { mutableStateOf(false) }
+    val busca = rememberBusca()
+    androidx.activity.compose.BackHandler(enabled = busca.aberta) { busca.fechar() }
     val pedidoEditar by vm.editarPedido.collectAsStateWithLifecycle()
     androidx.compose.runtime.LaunchedEffect(pedidoEditar) { if (pedidoEditar) { editando = true; vm.editarAtendido() } }
     androidx.activity.compose.BackHandler(enabled = editando) {
@@ -182,6 +185,11 @@ fun TelaLeitor(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rota) -
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         val temTexto = texto.isNotEmpty()
                         DropdownMenuItem(
+                            text = { Text("Pesquisar") }, enabled = temTexto,
+                            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                            onClick = { menu = false; busca.aberta = true },
+                        )
+                        DropdownMenuItem(
                             text = { Text("Copiar") }, enabled = temTexto,
                             leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
                             onClick = { menu = false; Leitura.copiarTexto(contexto) },
@@ -223,6 +231,7 @@ fun TelaLeitor(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rota) -
                 trackColor = com.lepramim.ui.theme.trilhoBarra(),
                 )
             }
+            BarraBusca(busca, texto)
             }
             }
         },
@@ -248,6 +257,8 @@ fun TelaLeitor(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rota) -
             aoEditar = { Leitura.editar(contexto, it) },
             aoColar = colar,
             aoTocar = { Leitura.lerDe(contexto, it) },
+            achados = if (busca.aberta) busca.achados else emptyList(),
+            achado = if (busca.aberta) busca.emFoco else null,
             modifier = Modifier.padding(margens),
         )
     }

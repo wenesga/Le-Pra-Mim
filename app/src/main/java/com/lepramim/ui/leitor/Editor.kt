@@ -66,6 +66,8 @@ fun Editor(
     aoColar: () -> Unit,
     aoTocar: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    achados: List<IntRange> = emptyList(),
+    achado: IntRange? = null,
 ) {
     var valor by remember { mutableStateOf(TextFieldValue(texto)) }
     // Mudanças de fora (colar, limpar, serviço) entram no campo; o que foi digitado aqui já está nele.
@@ -78,16 +80,33 @@ fun Editor(
     val corTexto = androidx.compose.ui.graphics.Color.Unspecified
     val corPalavra = MaterialTheme.colorScheme.primary
     val corTextoPalavra = MaterialTheme.colorScheme.onPrimary
-    val destaque = remember(trecho, palavra, destacar, corFundo, corTexto, corPalavra) {
+    // Pesquisa: todos os achados em amarelo-claro; o atual em laranja, com texto preto.
+    val corAchado = androidx.compose.ui.graphics.Color(0x66FFD54F)
+    val corAchadoAtual = androidx.compose.ui.graphics.Color(0xFFFF9800)
+    val destaque = remember(trecho, palavra, destacar, corFundo, corTexto, corPalavra, achados, achado) {
         VisualTransformation { t ->
             // Com o destaque desligado a rolagem continua seguindo a leitura, só não pinta.
             val r = trecho
-            val anotado = if (!destacar || r == null || r.first >= t.length) t else buildAnnotatedString {
+            val comLeitura = destacar && r != null && r.first < t.length
+            val anotado = if (!comLeitura && achados.isEmpty()) t else buildAnnotatedString {
                 append(t)
-                addStyle(SpanStyle(background = corFundo, color = corTexto), r.first, (r.last + 1).coerceAtMost(t.length))
-                // Palavra atual: destaque forte por cima da frase (só se estiver dentro dela).
-                if (palavra != null && palavra.first in r && palavra.first < t.length) {
-                    addStyle(SpanStyle(background = corPalavra, color = corTextoPalavra), palavra.first, (palavra.last + 1).coerceAtMost(t.length))
+                if (comLeitura && r != null) {
+                    addStyle(SpanStyle(background = corFundo, color = corTexto), r.first, (r.last + 1).coerceAtMost(t.length))
+                    // Palavra atual: destaque forte por cima da frase (só se estiver dentro dela).
+                    if (palavra != null && palavra.first in r && palavra.first < t.length) {
+                        addStyle(SpanStyle(background = corPalavra, color = corTextoPalavra), palavra.first, (palavra.last + 1).coerceAtMost(t.length))
+                    }
+                }
+                for (a in achados) {
+                    if (a.first >= t.length) continue
+                    val atual = a == achado
+                    addStyle(
+                        SpanStyle(
+                            background = if (atual) corAchadoAtual else corAchado,
+                            color = if (atual) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.Unspecified,
+                        ),
+                        a.first, (a.last + 1).coerceAtMost(t.length),
+                    )
                 }
             }
             TransformedText(anotado, OffsetMapping.Identity)
@@ -118,6 +137,20 @@ fun Editor(
         val altura = rolagem.viewportSize
         if (topo < rolagem.value || base > rolagem.value + altura) {
             rolagem.animateScrollTo((topo - altura / 4).coerceAtLeast(0))
+        }
+    }
+
+    // Pesquisa: leva o achado atual para um terço da tela, se estiver fora dela.
+    LaunchedEffect(achado, layout) {
+        val l = layout ?: return@LaunchedEffect
+        val a = achado ?: return@LaunchedEffect
+        if (a.first >= l.layoutInput.text.length) return@LaunchedEffect
+        val linha = l.getLineForOffset(a.first)
+        val topo = l.getLineTop(linha).toInt()
+        val base = l.getLineBottom(linha).toInt()
+        val altura = rolagem.viewportSize
+        if (topo < rolagem.value || base > rolagem.value + altura) {
+            rolagem.animateScrollTo((topo - altura / 3).coerceAtLeast(0))
         }
     }
 

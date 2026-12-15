@@ -38,6 +38,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material3.Icon
@@ -106,12 +108,12 @@ fun PaginaRecursos(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rot
                 Cartao(
                     "Carregar", listOf("TXT", "DOCX", "PDF"),
                     { abrirDocumento.launch(arrayOf("text/plain", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/pdf")) },
-                ) { IconeGrande(Icons.Outlined.FileOpen) }
-                Cartao("Digitalizar", listOf("Câmera", "Imagem"), digitalizar) { IconeGrande(Icons.Outlined.DocumentScanner) }
+                ) { IconeGrande(vetor(com.lepramim.R.drawable.ic_rec_carregar)) }
+                Cartao("Digitalizar", listOf("Câmera", "Imagem"), digitalizar) { IconeGrande(vetor(com.lepramim.R.drawable.ic_rec_digitalizar)) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Espaco.g)) {
-                Cartao("Link da web", listOf("Site", "Artigo"), { linkAberto = true }) { IconeGrande(Icons.Outlined.Link) }
-                Cartao("Escrever texto", listOf("Digitar", "Colar"), { navegar(Rota.ESCREVER) }) { IconeGrande(Icons.Outlined.Edit) }
+                Cartao("Link da web", listOf("Site", "Artigo"), { linkAberto = true }) { IconeGrande(vetor(com.lepramim.R.drawable.ic_rec_web)) }
+                Cartao("Escrever texto", listOf("Digitar", "Colar"), { navegar(Rota.ESCREVER) }) { IconeGrande(vetor(com.lepramim.R.drawable.ic_rec_escrever)) }
             }
         }
         Secao("Biblioteca", neutro = true, cartao = false) { ListaBiblioteca(vm, aoAbrir) }
@@ -212,9 +214,9 @@ private fun RowScope.Cartao(titulo: String, etiquetas: List<String>, aoClicar: (
             .background(base)
             .clickable(onClick = aoClicar),
     ) {
-        Column(Modifier.fillMaxWidth().padding(start = Espaco.m, end = Espaco.m, top = 0.dp, bottom = Espaco.g), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(96.dp), contentAlignment = Alignment.Center) { figura() }
-            Spacer(Modifier.height(Espaco.m))
+        Column(Modifier.fillMaxWidth().padding(start = Espaco.m, end = Espaco.m, top = 20.dp, bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) { figura() }
+            Spacer(Modifier.height(Espaco.g))
             Text(titulo, style = MaterialTheme.typography.titleMedium, maxLines = 1)
             Spacer(Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { etiquetas.forEach { Etiqueta(it) } }
@@ -237,17 +239,17 @@ private fun Etiqueta(texto: String) {
 
 @Composable
 private fun IconeGrande(icone: ImageVector) {
-    // O ícone esmaece de cima para baixo, como a figura dos cartões do outro app.
-    Icon(
-        icone, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.size(60.dp)
-            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-            .drawWithContent {
-                drawContent()
-                drawRect(
-                    Brush.verticalGradient(0f to Color.Black, 0.45f to Color.Black, 1f to Color.Transparent),
-                    blendMode = BlendMode.DstIn,
-                )
-            },
-    )
+    // Quadrado cheio na cor do tema, com brilho leve no alto, e o ícone branco no meio: os quatro do mesmo tamanho.
+    val cor = MaterialTheme.colorScheme.primary
+    Box(
+        Modifier.size(72.dp).clip(RoundedCornerShape(20.dp))
+            .background(Brush.verticalGradient(listOf(cor.copy(alpha = 0.85f).compositeOver(Color.White), cor))),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icone, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(38.dp))
+    }
 }
+
+/** Ícones dos cartões: Phosphor em dois tons (a parte de fundo a 20%), guardados em res/drawable. */
+@Composable
+private fun vetor(id: Int): ImageVector = ImageVector.vectorResource(id)
