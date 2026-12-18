@@ -1,5 +1,7 @@
 package com.lepramim.ui.componentes
 
+import com.wenes.tema.relevoBotao
+import com.wenes.tema.relevoCartao
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -104,7 +106,7 @@ fun Pagina(
 }
 
 /** Sombra dos cartões (vale para todos): o suave da cor sozinho quase não se destaca do fundo, principalmente no tema claro. */
-fun Modifier.sombraCartao(forma: androidx.compose.ui.graphics.Shape) = this.shadow(3.dp, forma)
+fun Modifier.sombraCartao(forma: androidx.compose.ui.graphics.Shape) = this.relevoCartao(forma)
 
 /**
  * Sombra de uma faixa fixa (painel de cima ou de baixo) sobre o texto: a sombra padrão do Android cai para o lado
@@ -152,6 +154,7 @@ fun <T> Segmentado(opcoes: List<Pair<T, String>>, selecionado: T, modifier: Modi
             val fundo by androidx.compose.animation.animateColorAsState(if (sel) cs.primary else androidx.compose.ui.graphics.Color.Transparent, label = "segmento")
             Box(
                 Modifier.weight(1f)
+                    .relevoBotao(androidx.compose.foundation.shape.RoundedCornerShape(8.dp), sel)
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
                     .background(fundo)
                     .clickable { aoEscolher(valor) }

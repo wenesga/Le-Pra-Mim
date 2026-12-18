@@ -1,5 +1,6 @@
 package com.lepramim.ui.componentes
 
+import com.wenes.tema.relevoBotao
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -112,6 +113,7 @@ fun CaixaDialogo(
 private fun Pilula(texto: String, cor: Color, modifier: Modifier, habilitado: Boolean = true, aoTocar: () -> Unit) {
     Box(
         modifier.height(52.dp)
+            .relevoBotao(RoundedCornerShape(26.dp), habilitado)
             .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(26.dp))
             .clickable(enabled = habilitado) { aoTocar() }
             .alpha(if (habilitado) 1f else 0.4f),

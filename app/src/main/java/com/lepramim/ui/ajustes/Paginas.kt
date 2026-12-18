@@ -1,5 +1,6 @@
 package com.lepramim.ui.ajustes
 
+import com.wenes.tema.relevoBotao
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
@@ -165,7 +166,7 @@ fun PaginaVoz(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rota) ->
             if (prefs.azure) {
                 if (prefs.chave.isEmpty()) {
                     Text("Falta a chave da Azure.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                    Button(onClick = { navegar(Rota.AZURE) }, modifier = Modifier.height(48.dp), shape = FormaBotao, colors = corBotaoSuave()) { Text("Configurar") }
+                    Button(onClick = { navegar(Rota.AZURE) }, modifier = Modifier.height(48.dp).relevoBotao(FormaBotao), shape = FormaBotao, colors = corBotaoSuave()) { Text("Configurar") }
                 }
                 SeletorVozAzure(vm)
             } else SeletorVozAparelho(vm)
@@ -208,15 +209,15 @@ fun PaginaAzure(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -> Un
                 },
             )
             if (prefs.chave.isEmpty()) {
-                Button(modifier = Modifier.fillMaxWidth().height(48.dp), shape = FormaBotao, colors = com.lepramim.ui.theme.corBotao(), onClick = {
+                Button(modifier = Modifier.fillMaxWidth().height(48.dp).relevoBotao(FormaBotao), shape = FormaBotao, colors = com.lepramim.ui.theme.corBotao(), onClick = {
                     val cm = contexto.getSystemService(ClipboardManager::class.java)
                     val t = cm.primaryClip?.getItemAt(0)?.text?.toString().orEmpty().trim()
                     if (t.isNotEmpty()) { vm.colarChave(t); cm.clearPrimaryClip() }
                 }) { Text("Colar") }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(Espaco.g)) {
-                    Button(modifier = Modifier.weight(1f).height(48.dp), shape = FormaBotao, colors = com.lepramim.ui.theme.corBotao(), onClick = vm::testar) { Text("Testar") }
-                    Button(modifier = Modifier.weight(1f).height(48.dp), shape = FormaBotao, colors = corBotaoRemover(), onClick = { remover = "chave" }) { Text("Remover") }
+                    Button(modifier = Modifier.weight(1f).height(48.dp).relevoBotao(FormaBotao), shape = FormaBotao, colors = com.lepramim.ui.theme.corBotao(), onClick = vm::testar) { Text("Testar") }
+                    Button(modifier = Modifier.weight(1f).height(48.dp).relevoBotao(FormaBotao), shape = FormaBotao, colors = corBotaoRemover(), onClick = { remover = "chave" }) { Text("Remover") }
                 }
             }
         }
@@ -280,15 +281,15 @@ fun PaginaAzure(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -> Un
                 apoio = mensagemMonitor.ifEmpty { null },
             )
             if (prefs.monSegredo.isEmpty()) {
-                Button(modifier = Modifier.fillMaxWidth().height(48.dp), shape = FormaBotao, colors = com.lepramim.ui.theme.corBotao(), onClick = {
+                Button(modifier = Modifier.fillMaxWidth().height(48.dp).relevoBotao(FormaBotao), shape = FormaBotao, colors = com.lepramim.ui.theme.corBotao(), onClick = {
                     val cm = contexto.getSystemService(ClipboardManager::class.java)
                     val t = cm.primaryClip?.getItemAt(0)?.text?.toString().orEmpty().trim()
                     if (t.isNotEmpty()) { vm.colarSegredo(t); cm.clearPrimaryClip() }
                 }) { Text("Colar") }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(Espaco.g)) {
-                    Button(modifier = Modifier.weight(1f).height(48.dp), shape = FormaBotao, colors = com.lepramim.ui.theme.corBotao(), onClick = { vm.atualizarPortal() }) { Text("Atualizar") }
-                    Button(modifier = Modifier.weight(1f).height(48.dp), shape = FormaBotao, colors = corBotaoRemover(), onClick = { remover = "monitor" }) { Text("Remover") }
+                    Button(modifier = Modifier.weight(1f).height(48.dp).relevoBotao(FormaBotao), shape = FormaBotao, colors = com.lepramim.ui.theme.corBotao(), onClick = { vm.atualizarPortal() }) { Text("Atualizar") }
+                    Button(modifier = Modifier.weight(1f).height(48.dp).relevoBotao(FormaBotao), shape = FormaBotao, colors = corBotaoRemover(), onClick = { remover = "monitor" }) { Text("Remover") }
                 }
             }
           }
@@ -333,7 +334,7 @@ fun PaginaFiltros(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -> 
                 "Expressão regular", novo, aoMudar = { novo = it; erro = null }, mono = true,
                 erro = erro != null, apoio = erro ?: "Só a expressão, sem barras. Exemplo: #+",
             )
-            Button(onClick = { adicionar() }, shape = FormaBotao, colors = com.lepramim.ui.theme.corBotao(), modifier = Modifier.fillMaxWidth().height(48.dp)) { Text("Adicionar") }
+            Button(onClick = { adicionar() }, shape = FormaBotao, colors = com.lepramim.ui.theme.corBotao(), modifier = Modifier.fillMaxWidth().height(48.dp).relevoBotao(FormaBotao)) { Text("Adicionar") }
         }
     }
 }

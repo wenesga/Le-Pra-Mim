@@ -1,5 +1,6 @@
 package com.lepramim.ui.leitor
 
+import com.wenes.tema.relevoBotao
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -66,8 +67,7 @@ fun TelaEscrever(vm: LeitorViewModel, aoVoltar: () -> Unit, aoContinuar: () -> U
             Button(
                 onClick = { vm.guardarEAbrir(titulo, nota); aoContinuar() },
                 enabled = nota.isNotBlank(), colors = corBotao(),
-                shape = com.lepramim.ui.theme.FormaBotao, modifier = Modifier.fillMaxWidth().height(48.dp),
-            ) { Text("Continuar") }
+                shape = com.lepramim.ui.theme.FormaBotao, modifier = Modifier.fillMaxWidth().height(48.dp).relevoBotao(com.lepramim.ui.theme.FormaBotao, nota.isNotBlank())) { Text("Continuar") }
         }
     }
 }
