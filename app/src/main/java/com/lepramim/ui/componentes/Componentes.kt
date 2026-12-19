@@ -180,7 +180,7 @@ fun Secao(titulo: String, neutro: Boolean = false, cartao: Boolean = true, marge
             color = if (neutro) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
         )
         if (cartao) {
-            val forma = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
+            val forma = com.wenes.tema.FormaDoCartao
             Column(
                 Modifier.fillMaxWidth().sombraCartao(forma).clip(forma)
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)

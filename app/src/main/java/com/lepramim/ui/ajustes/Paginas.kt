@@ -127,7 +127,7 @@ fun TelaAjustes(vm: LeitorViewModel, avisos: SnackbarHostState, navegar: (Rota) 
     Pagina(Rota.AJUSTES.titulo, voltar, avisos) {
         // Itens quase colados num bloco só: cantos grandes só em cima do primeiro e embaixo do último.
         Column(
-            Modifier.sombraCartao(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+            Modifier.sombraCartao(com.wenes.tema.FormaDoCartao)
                 .background(MaterialTheme.colorScheme.background, androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(3.dp),
         ) {

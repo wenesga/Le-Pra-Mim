@@ -181,7 +181,7 @@ private fun LinhaBiblioteca(item: ItemBiblioteca, aoAbrir: () -> Unit, aoRenomea
     val data = remember(item.criado) { SimpleDateFormat("dd/MM/yyyy", Locale("pt", "BR")).format(Date(item.criado)) }
     val tamanho = remember(item.texto) { String.format(Locale("pt", "BR"), "%,d", item.texto.length) }
     Row(
-        Modifier.fillMaxWidth().sombraCartao(RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+        Modifier.fillMaxWidth().sombraCartao(com.wenes.tema.FormaDoCartao).clip(com.wenes.tema.FormaDoCartao).background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .clickable(onClick = aoAbrir).padding(start = Espaco.g, top = Espaco.m, bottom = Espaco.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
