@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import com.lepramim.acessibilidade.religarSeCaiu
 import com.lepramim.leitura.Leitura
 import com.lepramim.leitura.Situacao
 
@@ -13,6 +14,8 @@ import com.lepramim.leitura.Situacao
 class BotaoRapido : TileService() {
 
     override fun onStartListening() {
+        // Puxar o painel também religa a acessibilidade, se o modo de jogo a derrubou.
+        Thread { religarSeCaiu(applicationContext) }.start()
         qsTile?.apply {
             state = if (Leitura.situacao.value == Situacao.PARADO) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
             updateTile()
