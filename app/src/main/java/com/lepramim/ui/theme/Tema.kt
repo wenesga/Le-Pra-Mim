@@ -7,6 +7,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 
 /** Espaçamentos em múltiplos de 4 dp. */
@@ -24,6 +25,12 @@ fun corBotao() = com.wenes.tema.corBotao()
 
 @Composable
 fun corBotaoSuave() = com.wenes.tema.corBotaoSuave()
+
+/** Cor do painel de cima e do player da Leitura: branca no claro (como os cartões), o tom de contêiner no escuro. */
+@Composable
+fun corPainel() = with(MaterialTheme.colorScheme) {
+    if (background.luminance() > 0.5f) surfaceContainerHigh else surfaceContainer
+}
 
 /** Forma dos botões: retângulo de cantos de 12 dp (nunca pílula). */
 val FormaBotao = RoundedCornerShape(12.dp)

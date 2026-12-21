@@ -115,7 +115,7 @@ fun BarraPlayer(
     )
 
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = com.lepramim.ui.theme.corPainel(),
         shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         modifier = Modifier.sombraFaixa(paraCima = true),
     ) {
