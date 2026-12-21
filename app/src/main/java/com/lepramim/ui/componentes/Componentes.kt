@@ -145,7 +145,7 @@ fun <T> Segmentado(opcoes: List<Pair<T, String>>, selecionado: T, modifier: Modi
     androidx.compose.foundation.layout.Row(
         modifier.fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .background(fundo ?: cs.surfaceContainerLowest)
+            .background(fundo ?: com.wenes.tema.corBaseSeletor())
             .padding(6.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
