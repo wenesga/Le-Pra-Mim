@@ -26,7 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.AccessibilityNew
-import androidx.compose.material.icons.outlined.AutoAwesome
+import com.wenes.tema.IconeAutomatica
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Close
@@ -386,10 +386,7 @@ fun PaginaAparencia(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -
                             .clickable { vm.definirCor(opcao) },
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (opcao == CorDestaque.AUTOMATICA) Icon(
-                            Icons.Outlined.AutoAwesome, contentDescription = "Automática",
-                            tint = if (escuroAgora) Color.White else Color(0xFF1A1A1A),
-                        )
+                        if (opcao == CorDestaque.AUTOMATICA) IconeAutomatica(escuroAgora, descricao = "Automática")
                     }
                 }
             }
