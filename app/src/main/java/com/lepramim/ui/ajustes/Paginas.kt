@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material3.Button
@@ -309,6 +310,18 @@ fun PaginaFiltros(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -> 
         erro = vm.adicionarFiltro(novo)
         if (erro == null) novo = ""
     }
+    var remover by remember { mutableStateOf<String?>(null) }
+    remover?.let { filtro ->
+        com.lepramim.ui.componentes.CaixaDialogo(
+            titulo = "Remover filtro?", aoFechar = { remover = null }, textoAcao = "Remover", destrutivo = true,
+            aoConfirmar = { vm.removerFiltro(filtro); remover = null },
+        ) {
+            Text(
+                filtro, fontFamily = FontFamily.Monospace, maxLines = 8, overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
     Pagina(Rota.FILTROS.titulo, voltar, avisos) {
         Secao("Padrão") {
             LinhaSwitch("Ignorar Markdown", prefs.markdown, vm::definirMarkdown, resumo = "Não ler marcações de formatação.")
@@ -327,7 +340,7 @@ fun PaginaFiltros(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -> 
             prefs.filtros.forEach { f ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(f, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
-                    IconButton(onClick = { vm.removerFiltro(f) }) { Icon(Icons.Outlined.Close, contentDescription = "Remover") }
+                    IconButton(onClick = { remover = f }) { Icon(Icons.Outlined.Close, contentDescription = "Remover") }
                 }
             }
             com.lepramim.ui.componentes.CampoTexto(

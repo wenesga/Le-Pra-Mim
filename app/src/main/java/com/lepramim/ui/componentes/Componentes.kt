@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -98,7 +100,9 @@ fun Pagina(
         snackbarHost = { HostAvisos(avisos) },
     ) { margens ->
         Column(
-            Modifier.fillMaxSize().padding(margens).verticalScroll(rememberScrollState()).padding(Espaco.gg),
+            // imePadding: com o teclado aberto a rolagem encolhe e o campo em uso sobe.
+            Modifier.fillMaxSize().padding(margens).consumeWindowInsets(margens).imePadding()
+                .verticalScroll(rememberScrollState()).padding(Espaco.gg),
             verticalArrangement = Arrangement.spacedBy(Espaco.xg),
             content = conteudo,
         )
