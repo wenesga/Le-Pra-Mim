@@ -2,6 +2,19 @@
 package com.lepramim.ui.ajustes
 
 import com.wenes.tema.relevoBotao
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalDensity
+import com.lepramim.ui.theme.Espaco
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -73,11 +86,26 @@ fun PaginaFiltros(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -> 
                     IconButton(onClick = { remover = f }) { Icon(Icons.Outlined.Close, contentDescription = "Remover") }
                 }
             }
-            com.lepramim.ui.componentes.CampoTexto(
-                "Expressão regular", novo, aoMudar = { novo = it; erro = null }, mono = true,
-                erro = erro != null, apoio = erro ?: "Só a expressão, sem barras. Exemplo: #+",
-            )
-            Button(onClick = { adicionar() }, shape = FormaBotao, colors = com.lepramim.ui.theme.corBotao(), modifier = Modifier.fillMaxWidth().height(48.dp).relevoBotao(FormaBotao)) { Text("Adicionar") }
+            // Com o teclado aberto, o campo, a explicação e o botão sobem juntos.
+            val visao = remember { BringIntoViewRequester() }
+            var focado by remember { mutableStateOf(false) }
+            var tamanho by remember { mutableStateOf(IntSize.Zero) }
+            val teclado = WindowInsets.ime.getBottom(LocalDensity.current)
+            val folga = with(LocalDensity.current) { Espaco.gg.toPx() }
+            LaunchedEffect(focado, teclado, tamanho) {
+                // A folga deixa o botão afastado do teclado.
+                if (focado) visao.bringIntoView(Rect(0f, 0f, tamanho.width.toFloat(), tamanho.height + folga))
+            }
+            Column(
+                Modifier.bringIntoViewRequester(visao).onSizeChanged { tamanho = it }.onFocusChanged { focado = it.hasFocus },
+                verticalArrangement = Arrangement.spacedBy(Espaco.g),
+            ) {
+                com.lepramim.ui.componentes.CampoTexto(
+                    "Expressão regular", novo, aoMudar = { novo = it; erro = null }, mono = true,
+                    erro = erro != null, apoio = erro ?: "Só a expressão, sem barras. Exemplo: #+",
+                )
+                Button(onClick = { adicionar() }, shape = FormaBotao, colors = com.lepramim.ui.theme.corBotao(), modifier = Modifier.fillMaxWidth().height(48.dp).relevoBotao(FormaBotao)) { Text("Adicionar") }
+            }
         }
     }
 }
