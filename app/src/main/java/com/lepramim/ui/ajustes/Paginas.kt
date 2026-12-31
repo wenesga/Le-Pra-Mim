@@ -19,7 +19,6 @@ import com.lepramim.ui.componentes.sombraCartao
 import com.lepramim.ui.theme.FormaBotao
 import com.lepramim.ui.theme.corBotaoRemover
 import com.lepramim.ui.theme.corBotaoSuave
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -29,13 +28,10 @@ import androidx.compose.material.icons.outlined.AccessibilityNew
 import com.wenes.tema.IconeAutomatica
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material.icons.outlined.FilterAlt
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material3.Button
@@ -45,23 +41,11 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.IconButton
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -87,7 +71,6 @@ import com.lepramim.ui.componentes.LinhaSwitch
 import com.lepramim.ui.componentes.Pagina
 import com.lepramim.ui.componentes.Secao
 import com.lepramim.ui.theme.Espaco
-import com.lepramim.ui.theme.familia
 import com.wenes.tema.amostraDe
 import java.util.Locale
 
@@ -295,59 +278,6 @@ fun PaginaAzure(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -> Un
             }
           }
           }
-        }
-    }
-}
-
-// ---------------------------------------------------------------- Filtros
-
-@Composable
-fun PaginaFiltros(vm: LeitorViewModel, avisos: SnackbarHostState, voltar: () -> Unit) {
-    val prefs by vm.prefs.collectAsStateWithLifecycle()
-    var novo by remember { mutableStateOf("") }
-    var erro by remember { mutableStateOf<String?>(null) }
-    val adicionar = {
-        erro = vm.adicionarFiltro(novo)
-        if (erro == null) novo = ""
-    }
-    var remover by remember { mutableStateOf<String?>(null) }
-    remover?.let { filtro ->
-        com.lepramim.ui.componentes.CaixaDialogo(
-            titulo = "Remover filtro?", aoFechar = { remover = null }, textoAcao = "Remover", destrutivo = true,
-            aoConfirmar = { vm.removerFiltro(filtro); remover = null },
-        ) {
-            Text(
-                filtro, fontFamily = FontFamily.Monospace, maxLines = 8, overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-    Pagina(Rota.FILTROS.titulo, voltar, avisos) {
-        Secao("Padrão") {
-            LinhaSwitch("Ignorar Markdown", prefs.markdown, vm::definirMarkdown, resumo = "Não ler marcações de formatação.")
-        }
-        Secao("Limite de texto da página") {
-            com.lepramim.ui.componentes.Segmentado(
-                listOf(5_000 to "5 mil", 10_000 to "10 mil", 30_000 to "30 mil", 0 to "Tudo"),
-                prefs.limiteLink,
-            ) { vm.definirLimiteLink(it) }
-        }
-        Secao("Seus filtros") {
-            Text(
-                "Cada filtro é uma expressão regular. O que ela encontrar no texto não é lido.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            prefs.filtros.forEach { f ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(f, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
-                    IconButton(onClick = { remover = f }) { Icon(Icons.Outlined.Close, contentDescription = "Remover") }
-                }
-            }
-            com.lepramim.ui.componentes.CampoTexto(
-                "Expressão regular", novo, aoMudar = { novo = it; erro = null }, mono = true,
-                erro = erro != null, apoio = erro ?: "Só a expressão, sem barras. Exemplo: #+",
-            )
-            Button(onClick = { adicionar() }, shape = FormaBotao, colors = com.lepramim.ui.theme.corBotao(), modifier = Modifier.fillMaxWidth().height(48.dp).relevoBotao(FormaBotao)) { Text("Adicionar") }
         }
     }
 }
